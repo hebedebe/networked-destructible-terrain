@@ -6,8 +6,9 @@ import threading
 
 
 class Quad:
-    def __init__(self, position, size, tile_type, max_depth, depth=0):
+    def __init__(self, position, size, tile_type, max_depth, depth=0, parent=None):
         self.position = Vector2(position)
+        self.parent = parent
         self.size = Vector2(size)
         self.rect = pygame.Rect(self.position, self.size)
         self.tile_type = tile_type
@@ -61,12 +62,12 @@ class Quad:
 
     def subdivide(self):
         self.children = [
-            Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1),
+            Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self),
             Quad(self.position + Vector2(self.size.x // 2, 0), self.size // 2, self.tile_type, self.max_depth,
-                 self.depth + 1),
+                 self.depth + 1, self),
             Quad(self.position + Vector2(0, self.size.y // 2), self.size // 2, self.tile_type, self.max_depth,
-                 self.depth + 1),
-            Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1)
+                 self.depth + 1, self),
+            Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self)
         ]
         self.tile_type = None
 
@@ -88,6 +89,7 @@ class Quad:
                     node = child
                     break
 
-    def merge_in_background(self):
+    def mergeInBackground(self):
         thread = threading.Thread(target=self.tryMergeChildren)
         thread.start()
+

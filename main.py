@@ -1,4 +1,4 @@
-# import noise
+import noise
 import math
 import pygame
 import os
@@ -38,14 +38,15 @@ def main():
     depth = int(math.log(screensize.width, 2))
     world = Quad((0, 0), screensize.size, tiles.AIR, depth)
 
-    # for x in tqdm(range(screensize.width)):
-    #     for y in range(screensize.height):
-    #         noise_val = noise.pnoise2(x * FREQUENCY, y * FREQUENCY)
-    #         if noise_val > 0.2:
-    #             world.insert((x, y), tiles.STONE)
-    #         elif noise_val > 0:
-    #             world.insert((x, y), tiles.DIRT)
-    # world.tryMergeChildren()
+    for x in tqdm(range(screensize.width)):
+        for y in range(screensize.height):
+            noise_val = noise.snoise2(x * FREQUENCY[0], y * FREQUENCY[1])
+            noise_val += (y/screensize.height)**2 - 0.5
+            if noise_val > 0.2:
+                world.insert((x, y), tiles.STONE)
+            elif noise_val > -0.1:
+                world.insert((x, y), tiles.DIRT)
+    world.tryMergeChildren()
 
     MERGE_QUADS = pygame.event.custom_type()
     pygame.time.set_timer(MERGE_QUADS, 100)
@@ -58,7 +59,7 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == MERGE_QUADS:
-                world.merge_in_background()
+                world.mergeInBackground()
 
         mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
                     Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
@@ -85,7 +86,7 @@ def main():
         renderer.present()
 
         delta_time = clock.tick(FPS) / 1000
-        window.title = str(clock.get_fps())
+        window.title = str(round(clock.get_fps(), 5))
 
 
 def fill_circle(world, center, tile_type, radius):  # threading gives a marginal performance boost
