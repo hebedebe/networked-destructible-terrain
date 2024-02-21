@@ -1,4 +1,4 @@
-import noise
+# import noise
 import math
 import pygame
 import os
@@ -28,9 +28,6 @@ def main():
 
     if fullscreen:
         window.set_fullscreen(True)
-        window_mode = 3
-    else:
-        window_mode = 1
 
     assets = Assets(renderer)
 
@@ -41,17 +38,17 @@ def main():
     depth = int(math.log(screensize.width, 2))
     world = Quad((0, 0), screensize.size, tiles.AIR, depth)
 
-    for x in tqdm(range(screensize.width)):
-        for y in range(screensize.height):
-            noise_val = noise.pnoise2(x * FREQUENCY, y * FREQUENCY)
-            if noise_val > 0.2:
-                world.insert((x, y), tiles.STONE)
-            elif noise_val > 0:
-                world.insert((x, y), tiles.DIRT)
-    world.tryMergeChildren()
+    # for x in tqdm(range(screensize.width)):
+    #     for y in range(screensize.height):
+    #         noise_val = noise.pnoise2(x * FREQUENCY, y * FREQUENCY)
+    #         if noise_val > 0.2:
+    #             world.insert((x, y), tiles.STONE)
+    #         elif noise_val > 0:
+    #             world.insert((x, y), tiles.DIRT)
+    # world.tryMergeChildren()
 
     MERGE_QUADS = pygame.event.custom_type()
-    pygame.time.set_timer(MERGE_QUADS, 250)
+    pygame.time.set_timer(MERGE_QUADS, 100)
 
     running = True
     while running:

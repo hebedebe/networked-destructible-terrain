@@ -59,33 +59,34 @@ class Quad:
     def setQuad(self, position, tile_type):
         self.queryQuad(position).tile_type = tile_type
 
+    def subdivide(self):
+        self.children = [
+            Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1),
+            Quad(self.position + Vector2(self.size.x // 2, 0), self.size // 2, self.tile_type, self.max_depth,
+                 self.depth + 1),
+            Quad(self.position + Vector2(0, self.size.y // 2), self.size // 2, self.tile_type, self.max_depth,
+                 self.depth + 1),
+            Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1)
+        ]
+        self.tile_type = None
+
     def insert(self, position, tile_type):
         if not self.rect.collidepoint(*position):
             return
 
-        def recursive_insert(node):
+        node = self
+        while True:
             if node.depth >= node.max_depth:
                 node.tile_type = tile_type
                 return
 
             if not node.children:
-                node.children = [
-                    Quad(node.position, node.size // 2, node.tile_type, node.max_depth, node.depth + 1),
-                    Quad(node.position + Vector2(node.size.x // 2, 0), node.size // 2, node.tile_type, node.max_depth,
-                         node.depth + 1),
-                    Quad(node.position + Vector2(0, node.size.y // 2), node.size // 2, node.tile_type, node.max_depth,
-                         node.depth + 1),
-                    Quad(node.position + node.size // 2, node.size // 2, node.tile_type, node.max_depth, node.depth + 1)
-                ]
-                node.tile_type = None
+                node.subdivide()
 
             for child in node.children:
                 if child.rect.collidepoint(position):
-                    recursive_insert(child)
+                    node = child
                     break
-
-        recursive_insert(self)
-        # self.tryMergeChildren()  # Attempt merging after insertion
 
     def merge_in_background(self):
         thread = threading.Thread(target=self.tryMergeChildren)
