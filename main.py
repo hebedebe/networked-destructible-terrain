@@ -1,57 +1,30 @@
-import noise
 import math
-import pygame
 import os
-from pygame import Vector2
-import pygame._sdl2 as sdl2
-from pygame._sdl2 import Window, Renderer, Texture, Image
-from tqdm import tqdm
-import threading
 import random
+import threading
+from pygame import Vector2
+import pygame
+from pygame._sdl2 import Window, Renderer, Texture
+from pygame._sdl2 import sdl2
+from tqdm import tqdm
 
+import noise
 from constants import *
 from quadtree import Quad
 import tiles
 from assetloader import Assets
-from player import Player
 
 
-def noise_terrain_generation(world, screensize):
-    for x in tqdm(range(screensize.width)):
-        for y in range(screensize.height):
-            noise_val = noise.snoise2(x * FREQUENCY[0], y * FREQUENCY[1])
-            noise_val += (y/screensize.height)**2 - 0.5
-            if noise_val > 0.2:
-                world.insert((x, y), tiles.STONE)
-            elif noise_val > -0.1:
-                world.insert((x, y), tiles.DIRT)
-    world.tryMergeChildren()
-
-
-def holes_terrain_generation(world: Quad, screensize):
-    world.tile_type = tiles.STONE
-    min_hole_size = 10
-    max_hole_size = 40
-    holes = []
-    for i in range(30):
-        pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
-        size = random.randint(min_hole_size, max_hole_size)
-        holes.append([pos, size])
-
-    for hole in holes:
-        fill_circle(world, hole[0], tiles.DIRT, hole[1])
-
-    for hole in holes:
-        fill_circle(world, hole[0], tiles.AIR, hole[1]-4)
-
-
-def clear_small_quads(world: Quad, kill_depth):
-    quads = world.getAllQuads()
-    for quad in quads:
-        if quad.depth >= kill_depth:
-            quad.tile_type = None
-            quad.children = None
-    world.mergeInBackground()
+class GameData:
+    def __init__(self, delta_time, timescale, world, quads, screensize, mouse_pos, projectiles, assets):
+        self.delta_time = delta_time
+        self.timescale = timescale
+        self.world = world
+        self.quads = quads
+        self.screensize = screensize
+        self.mouse_pos = mouse_pos
+        self.projectiles = projectiles
+        self.assets = assets
 
 
 def main():
@@ -70,25 +43,24 @@ def main():
     if fullscreen:
         window.set_fullscreen(True)
 
-    assets = Assets(renderer)
-
     clock = pygame.time.Clock()
     delta_time = 0
-    time_scale = 0
-
-    depth = int(math.log(screensize.width, 2))
-    world = Quad((0, 0), screensize.size, tiles.AIR, depth)
-
-    # noise_terrain_generation(world, screensize)
-    holes_terrain_generation(world, screensize)
-    # clear_small_quads(world, depth)
 
     MERGE_QUADS = pygame.event.custom_type()
     pygame.time.set_timer(MERGE_QUADS, 100)
 
-    player = Player([50, 50], [5, 10])
+    gamedata = GameData(
+        0,
+        1,
+        Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
+        [],
+        screensize,
+        Vector2(),
+        [],
+        Assets(renderer)
+    )
 
-    mouse_pos = Vector2()
+    holes_terrain_generation(gamedata.world, screensize)
 
     running = True
     while running:
@@ -98,48 +70,88 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == MERGE_QUADS:
-                world.mergeInBackground()
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
-                    player.velocity = Vector2()
-                    player.position = mouse_pos
+                if DO_BACKGROUND_MERGE:
+                    gamedata.world.mergeInBackground()
+                else:
+                    gamedata.world.tryMergeChildren()
 
-        mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
-                    Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
-        mouse_pos = [int(mouse_pos.x), int(mouse_pos.y)]
+        gamedata.mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
+                Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
+        gamedata.mouse_pos = [int(gamedata.mouse_pos.x), int(gamedata.mouse_pos.y)]
 
         if pygame.mouse.get_pressed()[0]:
-            fill_circle(world, mouse_pos, tiles.DIRT, 10)  # Adjust radius as needed
+            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
         if pygame.mouse.get_pressed()[1]:
-            fill_circle(world, mouse_pos, tiles.STONE, 10)  # Adjust radius as needed
+            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.STONE, 20)
         if pygame.mouse.get_pressed()[2]:
-            fill_circle(world, mouse_pos, tiles.AIR, 10)  # Adjust radius as needed
+            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
 
-        quads = world.getAllQuads([tiles.DIRT, tiles.STONE])
-        for quad in quads:
+        gamedata.quads = gamedata.world.getAllQuads([tiles.DIRT, tiles.STONE])
+        for quad in gamedata.quads:
             if quad.tile_type == tiles.DIRT:
-                quad.draw(assets.get(tiles.DIRT.path))
+                quad.draw(gamedata.assets.get(tiles.DIRT.path))
             elif quad.tile_type == tiles.STONE:
-                quad.draw(assets.get(tiles.STONE.path))
-
-        player.update(delta_time, quads)
-        dstrect = pygame.Rect(player.position, player.size)
-        assets.get("player").draw_quad(dstrect.topleft, dstrect.topright, dstrect.bottomright, dstrect.bottomleft)
+                quad.draw(gamedata.assets.get(tiles.STONE.path))
 
         renderer.target = None
         buffer.draw()
         renderer.present()
 
-        delta_time = clock.tick(FPS) / 1000
-        window.title = f"Filled quads: {len(quads)} | mouse position: {mouse_pos} | FPS: " + str(round(clock.get_fps(), 5))
+        gamedata.delta_time = clock.tick(FPS) / 1000
+        window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
+            round(clock.get_fps(), 5))
 
 
-def fill_circle(world, center, tile_type, radius):  # threading gives a marginal performance boost
-    fill_thread = threading.Thread(target=_fill_circle, args=(world, center, tile_type, radius))
-    fill_thread.start()
+def noise_terrain_generation(world, screensize):
+    for x in tqdm(range(screensize.width)):
+        for y in range(screensize.height):
+            noise_val = noise.snoise2(x * FREQUENCY[0], y * FREQUENCY[1])
+            noise_val += (y / screensize.height) ** 2 - 0.5
+            if noise_val > 0.2:
+                world.insert((x, y), tiles.STONE)
+            elif noise_val > -0.1:
+                world.insert((x, y), tiles.DIRT)
+    world.tryMergeChildren()
+
+
+def holes_terrain_generation(world: Quad, screensize):
+    world.tile_type = tiles.STONE
+    min_hole_size = 10
+    max_hole_size = 40
+    holes = []
+
+    for i in range(30):
+        pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
+        size = random.randint(min_hole_size, max_hole_size)
+        holes.append([pos, size])
+
+    for hole in holes:
+        fill_circle(world, hole[0], tiles.DIRT, hole[1])
+
+    for hole in holes:
+        fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
+
+def clear_small_quads(world: Quad, kill_depth):
+    quads = world.getAllQuads()
+    for quad in quads:
+        if quad.depth >= kill_depth:
+            quad.tile_type = None
+            quad.children = None
+    world.mergeInBackground()
+
+def explosion(world, center, radius):
+    _fill_circle(world, center, tiles.AIR, radius)
+
+
+def fill_circle(world, center, tile_type, radius):
+    if DO_THREADED_INSERT:
+        fill_thread = threading.Thread(target=_fill_circle, args=(world, center, tile_type, radius))
+        fill_thread.start()
+    else:
+        _fill_circle(world, center, tile_type, radius)
 
 
 def _fill_circle(world, center, tile_type, radius):
