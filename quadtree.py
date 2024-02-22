@@ -112,59 +112,35 @@ class Quad:
         print(f"tile type: {self.tile_type.material.name if self.tile_type else None}")
         print()
 
-    def linecast(self, start_pos, end_pos, collision_types):
-        # If this node has children, check them
-        if self.children:
-            hits = []
-            for child in self.children:
-                hit_quad = child.linecast(start_pos, end_pos, collision_types)
-                if hit_quad:
-                    hits.append(hit_quad)
-            if hits:
-                return hits[-1]  # Return the last hit encountered (closest to the end position)
-        else:
-            # If this node is a leaf node, perform line-quad intersection test
-            if self.tile_type in collision_types:
-                if line_rect_intersect(start_pos, end_pos, self.rect):
-                    return self
+    def convert_to_polygons(self, tile_type):  # idk how this works its some kinda black magic i think
+        all_quads = self.getAllQuads()
 
-        return None
+        # Find quads with the specified tile type
+        relevant_quads = [quad for quad in all_quads if quad.tile_type == tile_type]
+        if not relevant_quads:
+            return []
 
+        # Group quads based on their adjacency and type
+        polygons = []
+        while relevant_quads:
+            # Start with the first quad in the list
+            current_quad = relevant_quads.pop(0)
+            adjacent_quads = [current_quad]
 
-def line_rect_intersect(start, end, rect):
-    # Convert rect to a sequence of vertices
-    vertices = [(rect.left, rect.top), (rect.right, rect.top),
-                (rect.right, rect.bottom), (rect.left, rect.bottom)]
+            # Look for adjacent quads with the same type
+            i = 0
+            while i < len(adjacent_quads):
+                quad = adjacent_quads[i]
+                for other_quad in relevant_quads[:]:
+                    if quad.rect.colliderect(other_quad.rect):
+                        adjacent_quads.append(other_quad)
+                        relevant_quads.remove(other_quad)
+                i += 1
 
-    # Iterate over each edge of the quad
-    for i in range(len(vertices)):
-        p1 = vertices[i]
-        p2 = vertices[(i + 1) % len(vertices)]
+            # Create a polygon from the adjacent quads
+            polygon_points = []
+            for quad in adjacent_quads:
+                polygon_points.extend(quad.rect.vertices)
+            polygons.append(polygon_points)
 
-        # Check for intersection between line segment and edge
-        if line_line_intersect(start, end, p1, p2):
-            return True
-
-    return False
-
-
-def line_line_intersect(p1, p2, p3, p4):
-    # Calculate the direction vectors of the lines
-    p1p2 = (p2[0] - p1[0], p2[1] - p1[1])
-    p3p4 = (p4[0] - p3[0], p4[1] - p3[1])
-
-    # Calculate the denominator
-    denominator = p1p2[0] * p3p4[1] - p1p2[1] * p3p4[0]
-
-    # If the denominator is zero, lines are parallel
-    if denominator == 0:
-        return False
-
-    # Calculate the numerator parameters
-    t = ((p1[0] - p3[0]) * p3p4[1] - (p1[1] - p3[1]) * p3p4[0]) / denominator
-    u = -((p1[0] - p3[0]) * p1p2[1] - (p1[1] - p3[1]) * p1p2[0]) / denominator
-
-    # Check if intersection is within the line segments
-    if 0 <= t <= 1 and 0 <= u <= 1:
-        return True
-    return False
+        return polygons
