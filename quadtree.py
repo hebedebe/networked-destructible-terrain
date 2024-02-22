@@ -19,11 +19,15 @@ class Quad:
     def draw(self, source: Texture):
         source.draw(self.rect, self.rect)
 
-    def getAllQuads(self):
+    def getAllQuads(self, filter=None):
         quads = [self]
+        if filter:
+            if self.tile_type not in filter:
+                quads = []
+
         if self.children:
             for child in self.children:
-                quads.extend(child.getAllQuads())
+                quads.extend(child.getAllQuads(filter))
         return quads
 
     def queryType(self, position):
@@ -34,12 +38,15 @@ class Quad:
                 return child.queryType(position)
 
     def tryMergeChildren(self):
-        # Check if children exist and all children have the same tile type
         if not self.children:
             return
+
+        # Recursively try to merge children first
         for child in self.children:
             child.tryMergeChildren()
+
         try:
+            # Check if all children have the same tile type
             if all(child.tile_type == self.children[0].tile_type for child in self.children) and self.children[0].tile_type is not None:
                 # Merge children into one node and remove them
                 self.tile_type = self.children[0].tile_type
@@ -47,6 +54,26 @@ class Quad:
         except TypeError as e:
             print("An error occurred in tryMergeChildren. This was likely due to a thread conflict")
             print(e)
+
+    def mergeInBackground(self):
+        # Perform merging in the background to avoid blocking the main thread
+        thread = threading.Thread(target=self.tryMergeChildren)
+        thread.start()
+
+    def subdivide(self):
+        if self.depth >= self.max_depth:
+            return
+
+        # Subdivide only if necessary
+        self.children = [
+            Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self),
+            Quad(self.position + Vector2(self.size.x // 2, 0), self.size // 2, self.tile_type, self.max_depth,
+                 self.depth + 1, self),
+            Quad(self.position + Vector2(0, self.size.y // 2), self.size // 2, self.tile_type, self.max_depth,
+                 self.depth + 1, self),
+            Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self)
+        ]
+        self.tile_type = None
 
     def queryQuad(self, position):
         if not self.children or self.depth >= self.max_depth:
@@ -60,16 +87,16 @@ class Quad:
     def setQuad(self, position, tile_type):
         self.queryQuad(position).tile_type = tile_type
 
-    def subdivide(self):
-        self.children = [
-            Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self),
-            Quad(self.position + Vector2(self.size.x // 2, 0), self.size // 2, self.tile_type, self.max_depth,
-                 self.depth + 1, self),
-            Quad(self.position + Vector2(0, self.size.y // 2), self.size // 2, self.tile_type, self.max_depth,
-                 self.depth + 1, self),
-            Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self)
-        ]
-        self.tile_type = None
+    # def subdivide(self):
+    #     self.children = [
+    #         Quad(self.position, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self),
+    #         Quad(self.position + Vector2(self.size.x // 2, 0), self.size // 2, self.tile_type, self.max_depth,
+    #              self.depth + 1, self),
+    #         Quad(self.position + Vector2(0, self.size.y // 2), self.size // 2, self.tile_type, self.max_depth,
+    #              self.depth + 1, self),
+    #         Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self)
+    #     ]
+    #     self.tile_type = None
 
     def insert(self, position, tile_type):
         if not self.rect.collidepoint(*position):
@@ -89,7 +116,7 @@ class Quad:
                     node = child
                     break
 
-    def mergeInBackground(self):
-        thread = threading.Thread(target=self.tryMergeChildren)
-        thread.start()
+    # def mergeInBackground(self):
+    #     thread = threading.Thread(target=self.tryMergeChildren)
+    #     thread.start()
 

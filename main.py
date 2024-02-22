@@ -75,7 +75,8 @@ def main():
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
 
-        for quad in world.getAllQuads():
+        quads = world.getAllQuads([tiles.DIRT, tiles.STONE])
+        for quad in quads:
             if quad.tile_type == tiles.DIRT:
                 quad.draw(assets.get(tiles.DIRT.path))
             elif quad.tile_type == tiles.STONE:
@@ -86,7 +87,7 @@ def main():
         renderer.present()
 
         delta_time = clock.tick(FPS) / 1000
-        window.title = str(round(clock.get_fps(), 5))
+        window.title = f"Filled quads: {len(quads)} | FPS: " + str(round(clock.get_fps(), 5))
 
 
 def fill_circle(world, center, tile_type, radius):  # threading gives a marginal performance boost
