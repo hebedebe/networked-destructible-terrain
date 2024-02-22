@@ -108,10 +108,10 @@ def main():
                     Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
         mouse_pos = [int(mouse_pos.x), int(mouse_pos.y)]
 
-        # if pygame.mouse.get_pressed()[0]:
-        #     fill_circle(world, mouse_pos, tiles.DIRT, 10)  # Adjust radius as needed
-        # if pygame.mouse.get_pressed()[1]:
-        #     fill_circle(world, mouse_pos, tiles.STONE, 10)  # Adjust radius as needed
+        if pygame.mouse.get_pressed()[0]:
+            fill_circle(world, mouse_pos, tiles.DIRT, 10)  # Adjust radius as needed
+        if pygame.mouse.get_pressed()[1]:
+            fill_circle(world, mouse_pos, tiles.STONE, 10)  # Adjust radius as needed
         if pygame.mouse.get_pressed()[2]:
             fill_circle(world, mouse_pos, tiles.AIR, 10)  # Adjust radius as needed
 

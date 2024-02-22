@@ -1,4 +1,6 @@
 from pygame import Vector2
+import pygame
+from constants import *
 
 class Player:
     def __init__(self, position, size):
@@ -38,7 +40,7 @@ class Player:
                 if abs(dx) > abs(dy):
                     if dx > 0:
                         self.position.x = quad.rect.right
-                    else:
+                    elif dx < 0:
                         self.position.x = quad.rect.left - self.size.x
                     self.velocity.x = 0
                 else:
