@@ -12,6 +12,9 @@ class Point:
         self.force = Vector2()
         self.mass = mass
 
+    def update(self, delta_time):
+        self.pos += self.vel * delta_time
+
 
 class Spring:
     def __init__(self, points, rest_length, stiffness, damping_factor):
@@ -50,7 +53,15 @@ class Spring:
 
 class Softbody:
     def __init__(self):
-        ...
+        self.points = []
+        self.springs = []
+
+    def update(self, gamedata):
+        for spring in self.springs:
+            spring.update(gamedata.delta_time)
+
+        for point in self.points:
+            point.update(gamedata.delta_time)
 
     def getBoundingBox(self):
         ...

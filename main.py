@@ -133,9 +133,10 @@ def main():
         buffer.draw()
         renderer.present()
 
-        gamedata.delta_time = clock.tick(FPS) / 1000
+        frame_time = clock.tick(FPS)
+        gamedata.delta_time = frame_time / 1000
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
-            round(clock.get_fps(), 5))
+            round(clock.get_fps(), 2)) + f" | frame ms: {frame_time}"
 
 
 def noise_terrain_generation(world, screensize):
