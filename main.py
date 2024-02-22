@@ -19,14 +19,14 @@ from assetloader import Assets
 
 class GameData:
     def __init__(self, delta_time, timescale, world, quads, screensize, mouse_pos, projectiles, assets):
-        self.delta_time = delta_time
-        self.timescale = timescale
-        self.world = world
-        self.quads = quads
-        self.screensize = screensize
-        self.mouse_pos = mouse_pos
-        self.projectiles = projectiles
-        self.assets = assets
+        self.delta_time: float = delta_time
+        self.timescale: float = timescale
+        self.world: Quad = world
+        self.quads: list[Quad] = quads
+        self.screensize: pygame.Rect = screensize
+        self.mouse_pos: tuple[int, int] = mouse_pos
+        self.projectiles: list = projectiles
+        self.assets: Assets = assets
 
 
 class Player:
@@ -97,6 +97,13 @@ def main():
                     gamedata.world.mergeInBackground()
                 else:
                     gamedata.world.tryMergeChildren()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    highest_depth = 0
+                    for quad in gamedata.quads:
+                        if quad.depth > highest_depth:
+                            highest_depth = quad.depth
+                    clear_small_quads(gamedata.world, highest_depth)
 
         gamedata.mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
                 Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())

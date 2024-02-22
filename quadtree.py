@@ -16,6 +16,15 @@ class Quad:
         self.depth = depth
         self.max_depth = max_depth
 
+    def getVertices(self):
+        vertices = [
+            self.rect.topleft,
+            self.rect.topright,
+            self.rect.bottomright,
+            self.rect.bottomleft
+        ]
+        return vertices
+
     def draw(self, source: Texture):
         source.draw(self.rect, self.rect)
 
@@ -111,36 +120,3 @@ class Quad:
         print(f"children: {self.children}")
         print(f"tile type: {self.tile_type.material.name if self.tile_type else None}")
         print()
-
-    def convert_to_polygons(self, tile_type):  # idk how this works its some kinda black magic i think
-        all_quads = self.getAllQuads()
-
-        # Find quads with the specified tile type
-        relevant_quads = [quad for quad in all_quads if quad.tile_type == tile_type]
-        if not relevant_quads:
-            return []
-
-        # Group quads based on their adjacency and type
-        polygons = []
-        while relevant_quads:
-            # Start with the first quad in the list
-            current_quad = relevant_quads.pop(0)
-            adjacent_quads = [current_quad]
-
-            # Look for adjacent quads with the same type
-            i = 0
-            while i < len(adjacent_quads):
-                quad = adjacent_quads[i]
-                for other_quad in relevant_quads[:]:
-                    if quad.rect.colliderect(other_quad.rect):
-                        adjacent_quads.append(other_quad)
-                        relevant_quads.remove(other_quad)
-                i += 1
-
-            # Create a polygon from the adjacent quads
-            polygon_points = []
-            for quad in adjacent_quads:
-                polygon_points.extend(quad.rect.vertices)
-            polygons.append(polygon_points)
-
-        return polygons
