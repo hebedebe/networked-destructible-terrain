@@ -9,6 +9,8 @@ from pygame._sdl2 import sdl2
 from tqdm import tqdm
 
 import noise
+
+import softbody
 from constants import *
 from quadtree import Quad
 import tiles
@@ -25,6 +27,25 @@ class GameData:
         self.mouse_pos = mouse_pos
         self.projectiles = projectiles
         self.assets = assets
+
+
+class Player:
+    def __init__(self, pos):
+        self.softbody = ...
+
+    def update(self, gamedata):
+        self.softbody.updatePhysics([quad.rect for quad in gamedata.quads])
+
+    def draw(self, gamedata):
+        point_list = self.softbody.pointList()
+        avg_pos = Vector2()
+        for point in point_list:
+            avg_pos += point
+        avg_pos /= len(point_list)
+
+        texture: Texture = gamedata.assets.get("player")
+        for i, point in enumerate(point_list):
+            texture.draw_triangle(avg_pos, point, point_list[i-1])
 
 
 def main():
@@ -62,6 +83,8 @@ def main():
 
     holes_terrain_generation(gamedata.world, screensize)
 
+    # player = Player(Vector2(150, 150))
+
     running = True
     while running:
         renderer.target = buffer
@@ -95,6 +118,9 @@ def main():
                 quad.draw(gamedata.assets.get(tiles.DIRT.path))
             elif quad.tile_type == tiles.STONE:
                 quad.draw(gamedata.assets.get(tiles.STONE.path))
+
+        # player.update(gamedata)
+        # player.draw(gamedata)
 
         renderer.target = None
         buffer.draw()
