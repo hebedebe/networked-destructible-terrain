@@ -131,6 +131,58 @@ class Quad:
         print(f"Got all vertices in {(end_time-start_time)/1000000}ms")
         return points
 
+    def getEdgeVertices(self):
+        """
+        Finds the points along the entire circumference of the compound shape formed by rectangles.
+
+        Args:
+          rectangles: A list of rectangles, where each rectangle is a list of four
+            floats representing the bottom-left and top-right corners in the format
+            [x1, y1, x2, y2].
+
+        Returns:
+          A list of points along the entire circumference of the compound shape.
+        """
+
+        all_points = []
+        edge_points = set()
+
+        quads = self.getAllQuads()
+
+        for quad in quads:
+            rect = quad.rect
+            x1, y1, x2, y2 = rect.topleft[0], rect.topleft[1], rect.bottomright[0], rect.bottomleft[1]
+
+            # Bottom edge
+            for x in range(x1, x2 + 1):
+                point = (x, y1)
+                if point not in edge_points:
+                    all_points.append(point)
+                    edge_points.add(point)
+
+            # Right edge
+            for y in range(y1, y2 + 1):
+                point = (x2, y)
+                if point not in edge_points:
+                    all_points.append(point)
+                    edge_points.add(point)
+
+            # Top edge
+            for x in reversed(range(x1, x2 + 1)):
+                point = (x, y2)
+                if point not in edge_points:
+                    all_points.append(point)
+                    edge_points.add(point)
+
+            # Left edge
+            for y in reversed(range(y1, y2 + 1)):
+                point = (x1, y)
+                if point not in edge_points:
+                    all_points.append(point)
+                    edge_points.add(point)
+
+        return all_points
+
     def getPolygon(self, filter):
         start_time = time.time_ns()
         points = self.getAllVertices(filter)

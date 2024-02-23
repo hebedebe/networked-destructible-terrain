@@ -10,6 +10,11 @@ def draw_polygon_outline(texture: sdl2.Texture, points):
     for i, point in enumerate(points):
         texture.renderer.draw_line(point, points[i-1])
 
+    start_colour = texture.renderer.draw_color
+    texture.renderer.draw_color = (255, 0, 0, 255)
+    texture.renderer.draw_point(points[0])
+    texture.renderer.draw_color = start_colour
+
 
 def draw_polygon(texture: sdl2.Texture, points: list[tuple]):
     num_points = len(points)

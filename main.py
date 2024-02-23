@@ -105,7 +105,6 @@ def main():
                     gamedata.assets = Assets(renderer)
                 if event.key == pygame.K_RETURN:
                     points = gamedata.world.getPolygon([tiles.DIRT])
-                    print(points)
                 if event.key == pygame.K_RSHIFT:
                     holes_terrain_generation(gamedata.world, gamedata.screensize)
                 if event.key == pygame.K_BACKSPACE:
