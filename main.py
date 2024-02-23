@@ -69,7 +69,7 @@ def main():
     delta_time = 0
 
     MERGE_QUADS = pygame.event.custom_type()
-    pygame.time.set_timer(MERGE_QUADS, 100)
+    pygame.time.set_timer(MERGE_QUADS, 10)
 
     points = []
 

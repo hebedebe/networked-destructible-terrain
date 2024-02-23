@@ -140,23 +140,21 @@ class Quad:
                     neighbors.append(sibling)
         return neighbors
 
-    def findEdgeVertices(root_quad, target_tile_type):
-        edge_vertices = set()
+    def findQuadsWithDepth(self, filter, depth):
+        quads = [self]
 
-        def process_quad(quad):
-            for vertex in quad.getVertices():
-                if any(neighbor.tile_type != target_tile_type for neighbor in quad.getNeighbors()):
-                    edge_vertices.add(vertex)
+        if self.depth >= depth:
+            return quads
 
-        def traverse_tree(quad):
-            if quad.children:
-                for child in quad.children:
-                    traverse_tree(child)
-            else:
-                process_quad(quad)
+        if filter:
+            if self.tile_type not in filter:
+                quads = []
 
-        traverse_tree(root_quad)
-        return list(edge_vertices)
+        if self.children:
+            for child in self.children:
+                quads.extend(child.findQuadsWithDepth(filter, depth))
+        return quads
+
 
 
 
