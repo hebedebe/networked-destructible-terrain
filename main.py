@@ -6,6 +6,10 @@ from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
 
+import noise
+
+from tqdm import tqdm
+
 import sdl2_utils
 from constants import *
 from quadtree import Quad
@@ -78,7 +82,9 @@ def main():
         Assets(renderer)
     )
 
-    holes_terrain_generation(gamedata.world, screensize)
+    # holes_terrain_generation(gamedata.world, screensize)
+    # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
+    noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
 
     # player = Player(Vector2(150, 150))
 
@@ -147,11 +153,29 @@ def main():
             round(clock.get_fps(), 2)) + f" | frame ms: {frame_time} | num points: {len(points)}"
 
 
-def noise_terrain_generation(world, screensize):
+def noise_hole_terrain_generation(world, screensize, seed):
+    noise_terrain_generation(world, screensize, seed)
+    min_hole_size = 10
+    max_hole_size = 30
+    holes = []
+
+    for i in range(10):
+        pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
+        size = random.randint(min_hole_size, max_hole_size)
+        holes.append([pos, size])
+
+    for hole in holes:
+        replace_circle(world, hole[0], tiles.DIRT, tiles.STONE, hole[1])
+
+    for hole in holes:
+        fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
+
+
+def noise_terrain_generation(world, screensize, seed):
     for x in tqdm(range(screensize.width)):
         for y in range(screensize.height):
-            noise_val = noise.snoise2(x * FREQUENCY[0], y * FREQUENCY[1])
-            noise_val += (y / screensize.height) ** 2 - 0.5
+            noise_val = noise.snoise2(x * FREQUENCY[0] + seed, y * FREQUENCY[1] + seed)
+            noise_val += (y / screensize.height) ** 2 - 0.2
             if noise_val > 0.2:
                 world.insert((x, y), tiles.STONE)
             elif noise_val > -0.1:
@@ -205,6 +229,21 @@ def _fill_circle(world, center, tile_type, radius):
             if (x - center[0]) ** 2 + (y - center[1]) ** 2 <= radius ** 2:
                 world.insert((x, y), tile_type)
 
+
+def replace_circle(world, center, tile_type, replace_type, radius):
+    if DO_THREADED_INSERT:
+        replace_thread = threading.Thread(target=_replace_circle, args=(world, center, tile_type, replace_type, radius))
+        replace_thread.start()
+    else:
+        _replace_circle(world, center, tile_type, replace_type, radius)
+
+
+def _replace_circle(world, center, tile_type, replace_type, radius):
+    for x in range(center[0] - radius, center[0] + radius + 1):
+        for y in range(center[1] - radius, center[1] + radius + 1):
+            if (x - center[0]) ** 2 + (y - center[1]) ** 2 <= radius ** 2:
+                if world.queryType((x, y)) == replace_type:
+                    world.insert((x, y), tile_type)
 
 if __name__ == '__main__':
     main()
