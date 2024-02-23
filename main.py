@@ -5,13 +5,8 @@ import threading
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
-from pygame._sdl2 import sdl2
-# from tqdm import tqdm
-
-# import noise
 
 import sdl2_utils
-import softbody
 from constants import *
 from quadtree import Quad
 import tiles
@@ -19,15 +14,16 @@ from assetloader import Assets
 
 
 class GameData:
-    def __init__(self, delta_time, timescale, world, quads, screensize, mouse_pos, projectiles, assets):
+    def __init__(self, delta_time, timescale, world, screensize, mouse_pos, assets):
         self.delta_time: float = delta_time
         self.timescale: float = timescale
         self.world: Quad = world
-        self.quads: list[Quad] = quads
+        self.quads: list[Quad] = []
         self.screensize: pygame.Rect = screensize
         self.mouse_pos: tuple[int, int] = mouse_pos
-        self.projectiles: list = projectiles
+        self.projectiles: list = []
         self.assets: Assets = assets
+        self.physics_objects: list = []
 
 
 class Player:
@@ -77,10 +73,8 @@ def main():
         0,
         1,
         Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
-        [],
         screensize,
         Vector2(),
-        [],
         Assets(renderer)
     )
 
@@ -103,9 +97,6 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
-                if event.key == pygame.K_RETURN:
-                    # points = gamedata.world.getPolygon([tiles.DIRT])
-                    points = gamedata.world.findEdgeVertices(tiles.STONE)
                 if event.key == pygame.K_RSHIFT:
                     holes_terrain_generation(gamedata.world, gamedata.screensize)
                 if event.key == pygame.K_BACKSPACE:
@@ -145,8 +136,6 @@ def main():
 
         # player.update(gamedata)
         # player.draw(gamedata)
-
-        sdl2_utils.draw_polygon_outline(gamedata.assets.get("player"), points)
 
         renderer.target = None
         buffer.draw()

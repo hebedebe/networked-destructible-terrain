@@ -155,6 +155,24 @@ class Quad:
                 quads.extend(child.findQuadsWithDepth(filter, depth))
         return quads
 
+    def findQuadsForCollision(self, rect):
+        relevant_quads = []
+
+        # If the current quad doesn't intersect with the given rect, return empty list
+        if not self.rect.colliderect(rect):
+            return relevant_quads
+
+        # If the current quad's children exist, check each child
+        if self.children:
+            for child in self.children:
+                relevant_quads.extend(child.findQuadsForCollision(rect))
+
+        # Check if the current quad's rect intersects with or is contained within the given rect
+        if self.rect.colliderect(rect) or rect.contains(self.rect):
+            relevant_quads.append(self)
+
+        return relevant_quads
+
 
 
 
