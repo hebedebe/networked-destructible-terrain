@@ -194,7 +194,7 @@ class Quad:
 
         culled_points = []
         for point in points:
-            if position_counts[point] > 3:
+            if position_counts[point] > 1:
                 culled_points.append(point)
 
         for point in culled_points:
