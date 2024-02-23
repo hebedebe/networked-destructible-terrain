@@ -120,3 +120,29 @@ class Quad:
         print(f"children: {self.children}")
         print(f"tile type: {self.tile_type.material.name if self.tile_type else None}")
         print()
+
+    def getAllVertices(self, filter):
+        quads = self.getAllQuads(filter)
+        points = []
+        for quad in quads:
+            points.extend(quad.getVertices())
+        return points
+
+    def getPolygon(self, filter):
+        points = self.getAllVertices(filter)
+        position_counts = {}
+        for point in points:
+            if point not in position_counts:
+                position_counts[point] = 0
+            position_counts[point] += 1
+
+        culled_points = []
+        for point in points:
+            if position_counts[point] >= 4:
+                culled_points.append(point)
+
+        for point in culled_points:
+            points.remove(point)
+
+        points = list(set(points))
+        return points

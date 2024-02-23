@@ -98,6 +98,10 @@ def main():
                 else:
                     gamedata.world.tryMergeChildren()
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_F5:
+                    gamedata.assets = Assets(renderer)
+                if event.key == pygame.K_RETURN:
+                    print(gamedata.world.getPolygon([tiles.STONE]))
                 if event.key == pygame.K_SPACE:
                     highest_depth = 0
                     for quad in gamedata.quads:
