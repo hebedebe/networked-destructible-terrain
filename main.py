@@ -6,9 +6,9 @@ from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
 from pygame._sdl2 import sdl2
-from tqdm import tqdm
+# from tqdm import tqdm
 
-import noise
+# import noise
 
 import sdl2_utils
 import softbody
@@ -104,7 +104,8 @@ def main():
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
                 if event.key == pygame.K_RETURN:
-                    points = gamedata.world.getPolygon([tiles.DIRT])
+                    # points = gamedata.world.getPolygon([tiles.DIRT])
+                    points = gamedata.world.findEdgeVertices(tiles.STONE)
                 if event.key == pygame.K_RSHIFT:
                     holes_terrain_generation(gamedata.world, gamedata.screensize)
                 if event.key == pygame.K_BACKSPACE:

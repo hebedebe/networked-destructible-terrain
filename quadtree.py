@@ -56,7 +56,8 @@ class Quad:
 
         try:
             # Check if all children have the same tile type
-            if all(child.tile_type == self.children[0].tile_type for child in self.children) and self.children[0].tile_type is not None:
+            if all(child.tile_type == self.children[0].tile_type for child in self.children) and self.children[
+                0].tile_type is not None:
                 # Merge children into one node and remove them
                 self.tile_type = self.children[0].tile_type
                 self.children = None
@@ -128,82 +129,34 @@ class Quad:
         for quad in quads:
             points.extend(quad.getVertices())
         end_time = time.time_ns()
-        print(f"Got all vertices in {(end_time-start_time)/1000000}ms")
+        print(f"Got all vertices in {(end_time - start_time) / 1000000}ms")
         return points
 
-    def getEdgeVertices(self):
-        """
-        Finds the points along the entire circumference of the compound shape formed by rectangles.
+    def getNeighbors(self):
+        neighbors = []
+        if self.parent:
+            for sibling in self.parent.children:
+                if sibling != self:
+                    neighbors.append(sibling)
+        return neighbors
 
-        Args:
-          rectangles: A list of rectangles, where each rectangle is a list of four
-            floats representing the bottom-left and top-right corners in the format
-            [x1, y1, x2, y2].
+    def findEdgeVertices(root_quad, target_tile_type):
+        edge_vertices = set()
 
-        Returns:
-          A list of points along the entire circumference of the compound shape.
-        """
+        def process_quad(quad):
+            for vertex in quad.getVertices():
+                if any(neighbor.tile_type != target_tile_type for neighbor in quad.getNeighbors()):
+                    edge_vertices.add(vertex)
 
-        all_points = []
-        edge_points = set()
+        def traverse_tree(quad):
+            if quad.children:
+                for child in quad.children:
+                    traverse_tree(child)
+            else:
+                process_quad(quad)
 
-        quads = self.getAllQuads()
+        traverse_tree(root_quad)
+        return list(edge_vertices)
 
-        for quad in quads:
-            rect = quad.rect
-            x1, y1, x2, y2 = rect.topleft[0], rect.topleft[1], rect.bottomright[0], rect.bottomleft[1]
 
-            # Bottom edge
-            for x in range(x1, x2 + 1):
-                point = (x, y1)
-                if point not in edge_points:
-                    all_points.append(point)
-                    edge_points.add(point)
 
-            # Right edge
-            for y in range(y1, y2 + 1):
-                point = (x2, y)
-                if point not in edge_points:
-                    all_points.append(point)
-                    edge_points.add(point)
-
-            # Top edge
-            for x in reversed(range(x1, x2 + 1)):
-                point = (x, y2)
-                if point not in edge_points:
-                    all_points.append(point)
-                    edge_points.add(point)
-
-            # Left edge
-            for y in reversed(range(y1, y2 + 1)):
-                point = (x1, y)
-                if point not in edge_points:
-                    all_points.append(point)
-                    edge_points.add(point)
-
-        return all_points
-
-    def getPolygon(self, filter):
-        start_time = time.time_ns()
-        points = self.getAllVertices(filter)
-        position_counts = {}
-        for point in points:
-            if point not in position_counts:
-                position_counts[point] = 0
-            position_counts[point] += 1
-
-        culled_points = []
-        for point in points:
-            if position_counts[point] > 1:
-                culled_points.append(point)
-
-        for point in culled_points:
-            points.remove(point)
-
-        # points = list(set(points))
-
-        end_time = time.time_ns()
-
-        print(f"Found polygon in {(end_time-start_time)/1000000}ms")
-
-        return points
