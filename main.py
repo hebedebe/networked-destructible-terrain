@@ -10,6 +10,7 @@ from tqdm import tqdm
 
 import noise
 
+import sdl2_utils
 import softbody
 from constants import *
 from quadtree import Quad
@@ -70,6 +71,8 @@ def main():
     MERGE_QUADS = pygame.event.custom_type()
     pygame.time.set_timer(MERGE_QUADS, 100)
 
+    points = []
+
     gamedata = GameData(
         0,
         1,
@@ -101,7 +104,7 @@ def main():
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
                 if event.key == pygame.K_RETURN:
-                    print(gamedata.world.getPolygon([tiles.STONE]))
+                    points = gamedata.world.getPolygon([tiles.STONE])
                 if event.key == pygame.K_SPACE:
                     highest_depth = 0
                     for quad in gamedata.quads:
@@ -132,6 +135,8 @@ def main():
 
         # player.update(gamedata)
         # player.draw(gamedata)
+
+        sdl2_utils.draw_polygon(gamedata.assets.get("player"), points)
 
         renderer.target = None
         buffer.draw()
