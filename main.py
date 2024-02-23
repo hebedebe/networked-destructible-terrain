@@ -105,6 +105,12 @@ def main():
                     gamedata.assets = Assets(renderer)
                 if event.key == pygame.K_RETURN:
                     points = gamedata.world.getPolygon([tiles.STONE])
+                    print(points)
+                if event.key == pygame.K_RSHIFT:
+                    holes_terrain_generation(gamedata.world, gamedata.screensize)
+                if event.key == pygame.K_BACKSPACE:
+                    gamedata.world.children = None
+                    gamedata.world.tile_type = tiles.STONE
                 if event.key == pygame.K_SPACE:
                     highest_depth = 0
                     for quad in gamedata.quads:
@@ -126,6 +132,10 @@ def main():
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
 
+        renderer.draw_color = (255, 255, 255, 255)
+
+        gamedata.assets.get("stone_background").draw()
+
         gamedata.quads = gamedata.world.getAllQuads([tiles.DIRT, tiles.STONE])
         for quad in gamedata.quads:
             if quad.tile_type == tiles.DIRT:
@@ -136,7 +146,7 @@ def main():
         # player.update(gamedata)
         # player.draw(gamedata)
 
-        sdl2_utils.draw_polygon(gamedata.assets.get("player"), points)
+        sdl2_utils.draw_polygon_outline(gamedata.assets.get("player"), points)
 
         renderer.target = None
         buffer.draw()
@@ -161,6 +171,7 @@ def noise_terrain_generation(world, screensize):
 
 
 def holes_terrain_generation(world: Quad, screensize):
+    world.children = None
     world.tile_type = tiles.STONE
     min_hole_size = 10
     max_hole_size = 40

@@ -122,13 +122,17 @@ class Quad:
         print()
 
     def getAllVertices(self, filter):
+        start_time = time.time_ns()
         quads = self.getAllQuads(filter)
         points = []
         for quad in quads:
             points.extend(quad.getVertices())
+        end_time = time.time_ns()
+        print(f"Got all vertices in {(end_time-start_time)/1000000}ms")
         return points
 
     def getPolygon(self, filter):
+        start_time = time.time_ns()
         points = self.getAllVertices(filter)
         position_counts = {}
         for point in points:
@@ -145,4 +149,9 @@ class Quad:
             points.remove(point)
 
         # points = list(set(points))
+
+        end_time = time.time_ns()
+
+        print(f"Found polygon in {(end_time-start_time)/1000000}ms")
+
         return points
