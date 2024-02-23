@@ -104,13 +104,13 @@ def main():
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
                 if event.key == pygame.K_RETURN:
-                    points = gamedata.world.getPolygon([tiles.STONE])
+                    points = gamedata.world.getPolygon([tiles.DIRT])
                     print(points)
                 if event.key == pygame.K_RSHIFT:
                     holes_terrain_generation(gamedata.world, gamedata.screensize)
                 if event.key == pygame.K_BACKSPACE:
                     gamedata.world.children = None
-                    gamedata.world.tile_type = tiles.STONE
+                    gamedata.world.tile_type = tiles.AIR
                 if event.key == pygame.K_SPACE:
                     highest_depth = 0
                     for quad in gamedata.quads:
@@ -155,7 +155,7 @@ def main():
         frame_time = clock.tick(FPS)
         gamedata.delta_time = frame_time / 1000
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
-            round(clock.get_fps(), 2)) + f" | frame ms: {frame_time}"
+            round(clock.get_fps(), 2)) + f" | frame ms: {frame_time} | num points: {len(points)}"
 
 
 def noise_terrain_generation(world, screensize):
