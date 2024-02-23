@@ -46,7 +46,7 @@ class Player:
 
         texture: Texture = gamedata.assets.get("player")
         for i, point in enumerate(point_list):
-            texture.draw_triangle(avg_pos, point, point_list[i-1])
+            texture.draw_triangle(avg_pos, point, point_list[i - 1])
 
 
 def main():
@@ -187,6 +187,7 @@ def holes_terrain_generation(world: Quad, screensize):
     for hole in holes:
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
 
+
 def clear_small_quads(world: Quad, kill_depth):
     quads = world.getAllQuads()
     for quad in quads:
@@ -194,6 +195,7 @@ def clear_small_quads(world: Quad, kill_depth):
             quad.tile_type = None
             quad.children = None
     world.mergeInBackground()
+
 
 def explosion(world, center, radius):
     _fill_circle(world, center, tiles.AIR, radius)
