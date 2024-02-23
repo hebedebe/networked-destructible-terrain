@@ -6,6 +6,8 @@ class Material(Enum):
     AIR = auto()
     DIRT = auto()
     STONE = auto()
+    DEATHSTONE = auto()
+    URANIUM = auto()
 
 
 class Tile:
@@ -17,3 +19,5 @@ class Tile:
 AIR = Tile(Material.AIR)
 DIRT = Tile(Material.DIRT)
 STONE = Tile(Material.STONE)
+DEATHSTONE = Tile(Material.DEATHSTONE)
+URANIUM = Tile(Material.URANIUM)

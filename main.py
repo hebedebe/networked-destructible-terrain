@@ -122,7 +122,7 @@ def main():
         if pygame.mouse.get_pressed()[0]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
         if pygame.mouse.get_pressed()[1]:
-            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.STONE, 20)
+            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DEATHSTONE, 20)
         if pygame.mouse.get_pressed()[2]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
@@ -133,13 +133,9 @@ def main():
 
         gamedata.assets.get("stone_background").draw()
 
-        gamedata.quads = gamedata.world.getAllQuads([tiles.DIRT, tiles.STONE])
+        gamedata.quads = gamedata.world.getAllQuads([tiles.DIRT, tiles.STONE, tiles.DEATHSTONE, tiles.URANIUM])
         for quad in gamedata.quads:
-            if quad.tile_type == tiles.DIRT:
-                quad.draw(gamedata.assets.get(tiles.DIRT.path))
-            elif quad.tile_type == tiles.STONE:
-                quad.draw(gamedata.assets.get(tiles.STONE.path))
-
+            quad.draw(gamedata.assets.get(quad.tile_type.path))
         # player.update(gamedata)
         # player.draw(gamedata)
 
@@ -169,6 +165,9 @@ def noise_hole_terrain_generation(world, screensize, seed):
 
     for hole in holes:
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
+
+    # perlin_replace(world, screensize, seed*2, tiles.DEATHSTONE, tiles.DIRT, 0.4, 0.02)
+    perlin_replace(world, screensize, seed*3, tiles.URANIUM, tiles.STONE, 0.4, 0.02)
 
 
 def noise_terrain_generation(world, screensize, seed):
@@ -244,6 +243,18 @@ def _replace_circle(world, center, tile_type, replace_type, radius):
             if (x - center[0]) ** 2 + (y - center[1]) ** 2 <= radius ** 2:
                 if world.queryType((x, y)) == replace_type:
                     world.insert((x, y), tile_type)
+
+
+def perlin_replace(world, screensize, seed, tile_type, replaced_tile_type, threshold=0, frequency=0.01):
+    for x in tqdm(range(screensize.width)):
+        for y in range(screensize.height):
+            if world.queryType((x, y)) != replaced_tile_type:
+                continue
+            noise_val = noise.snoise2(x * frequency + seed, y * frequency + seed)
+            if noise_val > threshold:
+                world.insert((x, y), tile_type)
+    world.tryMergeChildren()
+
 
 if __name__ == '__main__':
     main()
