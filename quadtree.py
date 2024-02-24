@@ -17,6 +17,7 @@ class Quad:
         self.children = None
         self.depth = depth
         self.max_depth = max_depth
+        self.dirty = False
 
     def getVertices(self):
         vertices = [
@@ -49,6 +50,7 @@ class Quad:
                 return child.queryType(position)
 
     def fastMergeChildren(self):
+        self.dirty = False
         if not self.children:
             return
 
@@ -126,6 +128,8 @@ class Quad:
     def insert(self, position, tile_type):
         if not self.rect.collidepoint(*position):
             return
+
+        self.dirty = True
 
         node = self
         while True:

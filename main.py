@@ -114,7 +114,9 @@ def main():
         merge_time = "N/A "
         if not DO_BACKGROUND_MERGE:
             start_merge_time = time.time_ns()
-            gamedata.world.fastMergeChildren()
+            if gamedata.world.dirty:
+                gamedata.world.fastMergeChildren()
+                gamedata.world.dirty = False
             end_merge_time = time.time_ns()
             merge_time = (end_merge_time - start_merge_time) / 1000000
 
