@@ -50,7 +50,11 @@ class Quad:
                 return child.queryType(position)
 
     def fastMergeChildren(self):
+        if not self.dirty:
+            return
+
         self.dirty = False
+
         if not self.children:
             return
 
