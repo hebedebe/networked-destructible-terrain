@@ -21,3 +21,5 @@ DIRT = Tile(Material.DIRT)
 STONE = Tile(Material.STONE)
 DEATHSTONE = Tile(Material.DEATHSTONE)
 URANIUM = Tile(Material.URANIUM)
+
+SOLID = [DIRT, STONE, DEATHSTONE, URANIUM]

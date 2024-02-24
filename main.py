@@ -1,13 +1,15 @@
+# import ez_profile
+
 import math
 import os
 import random
 import threading
+import time
+
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
-
 import noise
-
 from tqdm import tqdm
 
 import sdl2_utils
@@ -15,6 +17,7 @@ from constants import *
 from quadtree import Quad
 import tiles
 from assetloader import Assets
+import physics
 
 
 class GameData:
@@ -30,30 +33,9 @@ class GameData:
         self.physics_objects: list = []
 
 
-class Player:
-    def __init__(self, pos):
-        self.softbody = ...
-
-    def update(self, gamedata):
-        self.softbody.updatePhysics([quad.rect for quad in gamedata.quads])
-
-    def draw(self, gamedata):
-        point_list = self.softbody.pointList()
-        avg_pos = Vector2()
-        for point in point_list:
-            avg_pos += point
-        avg_pos /= len(point_list)
-
-        texture: Texture = gamedata.assets.get("player")
-        for i, point in enumerate(point_list):
-            texture.draw_triangle(avg_pos, point, point_list[i - 1])
-
-
 def main():
     pygame.init()
     os.environ['SDL_RENDER_SCALE_QUALITY'] = RENDER_FILTER
-
-    fullscreen = False
 
     window = Window("Slime", size=WINDOW_RESOLUTION)
     renderer = Renderer(window, vsync=False)
@@ -62,16 +44,10 @@ def main():
     buffer.blend_mode = 0
     screensize = buffer.get_rect()
 
-    if fullscreen:
-        window.set_fullscreen(True)
-
     clock = pygame.time.Clock()
-    delta_time = 0
 
     MERGE_QUADS = pygame.event.custom_type()
     pygame.time.set_timer(MERGE_QUADS, MERGE_FREQUENCY)
-
-    points = []
 
     gamedata = GameData(
         0,
@@ -86,8 +62,6 @@ def main():
     # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
     noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
 
-    # player = Player(Vector2(150, 150))
-
     running = True
     while running:
         renderer.target = buffer
@@ -95,14 +69,21 @@ def main():
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == MERGE_QUADS:
-                if DO_BACKGROUND_MERGE:
-                    gamedata.world.mergeInBackground()
-                else:
-                    gamedata.world.tryMergeChildren()
+            # if event.type == MERGE_QUADS:
+            #     if DO_BACKGROUND_MERGE:
+            #         gamedata.world.mergeInBackground()
+            #     else:
+            #         gamedata.world.tryMergeChildren()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
+                if event.key == pygame.K_RETURN:
+                    gamedata.physics_objects.append(
+                        physics.RigidBody(
+                            gamedata.mouse_pos,
+                            [10, 10]
+                        )
+                    )
                 if event.key == pygame.K_RSHIFT:
                     holes_terrain_generation(gamedata.world, gamedata.screensize)
                 if event.key == pygame.K_BACKSPACE:
@@ -126,6 +107,8 @@ def main():
         if pygame.mouse.get_pressed()[2]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
+        gamedata.world.tryMergeChildren()
+
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
 
@@ -133,11 +116,16 @@ def main():
 
         gamedata.assets.get("stone_background").draw()
 
-        gamedata.quads = gamedata.world.getAllQuads([tiles.DIRT, tiles.STONE, tiles.DEATHSTONE, tiles.URANIUM])
+        gamedata.quads = gamedata.world.getAllQuads(tiles.SOLID)
         for quad in gamedata.quads:
             quad.draw(gamedata.assets.get(quad.tile_type.path))
-        # player.update(gamedata)
-        # player.draw(gamedata)
+
+        physics_start_time = time.time_ns()
+        for obj in gamedata.physics_objects:
+            obj.update(gamedata)
+            gamedata.assets.get("player").draw(dstrect=obj.rect)
+        physics_end_time = time.time_ns()
+        physics_time = (physics_end_time-physics_start_time)/1000000
 
         renderer.target = None
         buffer.draw()
@@ -146,7 +134,8 @@ def main():
         frame_time = clock.tick(FPS)
         gamedata.delta_time = frame_time / 1000
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
-            round(clock.get_fps(), 2)) + f" | frame ms: {frame_time} | num points: {len(points)}"
+            round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time} | physics objects: {len(gamedata.physics_objects)}"
+                                          f" | physics frame time: {physics_time}ms")
 
 
 def noise_hole_terrain_generation(world, screensize, seed):

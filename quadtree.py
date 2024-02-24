@@ -28,10 +28,10 @@ class Quad:
     def draw(self, source: Texture):
         source.draw(self.rect, self.rect)
 
-    def getAllQuads(self, filter=None):
+    def getAllQuads(self, filter=None, max_depth=99):
         quads = [self]
         if filter:
-            if self.tile_type not in filter:
+            if self.tile_type not in filter or self.depth > max_depth:
                 quads = []
 
         if self.children:
@@ -155,20 +155,20 @@ class Quad:
                 quads.extend(child.findQuadsWithDepth(filter, depth))
         return quads
 
-    def findQuadsForCollision(self, rect):
+    def findQuadsForCollision(self, rect, filter=None, max_depth=None):
         relevant_quads = []
 
         # If the current quad doesn't intersect with the given rect, return empty list
-        if not self.rect.colliderect(rect):
+        if not self.rect.colliderect(rect) or (max_depth is not None and self.depth > max_depth):
             return relevant_quads
 
         # If the current quad's children exist, check each child
         if self.children:
             for child in self.children:
-                relevant_quads.extend(child.findQuadsForCollision(rect))
+                relevant_quads.extend(child.findQuadsForCollision(rect, filter, max_depth))
 
         # Check if the current quad's rect intersects with or is contained within the given rect
-        if self.rect.colliderect(rect) or rect.contains(self.rect):
+        if (self.rect.colliderect(rect) or rect.contains(self.rect)) and (filter is None or self.tile_type in filter):
             relevant_quads.append(self)
 
         return relevant_quads
