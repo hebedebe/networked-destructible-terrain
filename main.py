@@ -107,7 +107,10 @@ def main():
         if pygame.mouse.get_pressed()[2]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
-        gamedata.world.tryMergeChildren()
+        start_merge_time = time.time_ns()
+        gamedata.world.fastMergeChildren()
+        end_merge_time = time.time_ns()
+        merge_time = (end_merge_time-start_merge_time)/1000000
 
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
@@ -135,7 +138,7 @@ def main():
         gamedata.delta_time = frame_time / 1000
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time} | physics objects: {len(gamedata.physics_objects)}"
-                                          f" | physics frame time: {physics_time}ms")
+                                          f" | physics frame time: {physics_time}ms | merge frame time: {merge_time}ms")
 
 
 def noise_hole_terrain_generation(world, screensize, seed):
