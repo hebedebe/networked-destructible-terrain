@@ -1,0 +1,64 @@
+from pygame import Vector2
+import pygame
+
+import tiles
+from constants import *
+
+class Player:
+    def __init__(self, position, size):
+        self.position = Vector2(position)
+        self.velocity = Vector2(0, 0)
+        self.size = Vector2(size)
+        self.on_ground = False
+
+    def update(self, gamedata):
+        # Apply gravity
+        self.velocity.y += GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+
+        # Apply velocity
+        self.position += self.velocity * gamedata.delta_time
+
+        keys = pygame.key.get_pressed()
+        self.move(keys[pygame.K_d] - keys[pygame.K_a])
+
+        if keys[pygame.K_w]:
+            self.jump()
+
+        # Collision detection with quads
+        self.handle_collision(gamedata)
+
+    def getRect(self):
+        return pygame.Rect(self.position, self.size)
+
+    def handle_collision(self, gamedata):
+        # Check collision with quads
+        player_rect = self.getRect()
+        floor_rect = pygame.Rect(player_rect.bottomleft, [player_rect.w, 3])
+        if not floor_rect.collidelist(gamedata.world.findQuadsForCollision(floor_rect, tiles.SOLID)):  # needs to be inverted for some reason
+            self.on_ground = True
+        for quad in gamedata.world.findQuadsForCollision(player_rect, tiles.SOLID):
+            if player_rect.colliderect(quad.rect):
+                # Determine the direction of the collision
+                dx = (player_rect.centerx - quad.rect.centerx) / max(player_rect.width, quad.rect.width)
+                dy = (player_rect.centery - quad.rect.centery) / max(player_rect.height, quad.rect.height)
+                # Resolve collision based on the direction
+                if abs(dx) > abs(dy):
+                    if dx > 0:
+                        self.position.x = quad.rect.right
+                    else:
+                        self.position.x = quad.rect.left - self.size.x
+                    self.velocity.x = 0
+                else:
+                    if dy > 0:
+                        self.position.y = quad.rect.bottom
+                    else:
+                        self.position.y = quad.rect.top - self.size.y
+                    self.velocity.y = 0
+
+    def jump(self):
+        if self.on_ground:
+            self.velocity.y = -JUMP_VELOCITY
+            self.on_ground = False
+
+    def move(self, direction):
+        self.velocity.x = direction * MOVEMENT_SPEED

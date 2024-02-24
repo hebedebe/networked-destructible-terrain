@@ -1,5 +1,6 @@
 import pygame
 from pygame import Vector2
+import math
 
 import tiles
 from constants import *
@@ -19,7 +20,7 @@ class RigidBody:
         new_rect.y += self.velocity.y * gamedata.delta_time
 
         # Check for collisions with tiles
-        for quad in gamedata.world.findQuadsForCollision(new_rect, tiles.SOLID, gamedata.world.max_depth-1):
+        for quad in gamedata.world.findQuadsForCollision(new_rect, tiles.SOLID, gamedata.world.max_depth):
             if new_rect.colliderect(quad.rect):
                 self.handle_collision(quad)
 

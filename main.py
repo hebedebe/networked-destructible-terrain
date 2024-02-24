@@ -1,5 +1,3 @@
-# import ez_profile
-
 import math
 import os
 import random
@@ -18,6 +16,7 @@ from quadtree import Quad
 import tiles
 from assetloader import Assets
 import physics
+from player import Player
 
 
 class GameData:
@@ -58,6 +57,8 @@ def main():
         Assets(renderer)
     )
 
+    player = Player(Vector2(100, 100), Vector2(5, 10))
+
     # holes_terrain_generation(gamedata.world, screensize)
     # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
     noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
@@ -65,15 +66,14 @@ def main():
     running = True
     while running:
         renderer.target = buffer
+
         events = pygame.event.get()
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-            # if event.type == MERGE_QUADS:
-            #     if DO_BACKGROUND_MERGE:
-            #         gamedata.world.mergeInBackground()
-            #     else:
-            #         gamedata.world.tryMergeChildren()
+            if event.type == MERGE_QUADS:
+                if DO_BACKGROUND_MERGE:
+                    gamedata.world.mergeInBackground()
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_F5:
                     gamedata.assets = Assets(renderer)
@@ -96,10 +96,12 @@ def main():
                             highest_depth = quad.depth
                     clear_small_quads(gamedata.world, highest_depth)
 
+        # Normalise mouse position to the buffer
         gamedata.mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
                 Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
         gamedata.mouse_pos = [int(gamedata.mouse_pos.x), int(gamedata.mouse_pos.y)]
 
+        # Draw using the mouse
         if pygame.mouse.get_pressed()[0]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
         if pygame.mouse.get_pressed()[1]:
@@ -107,38 +109,54 @@ def main():
         if pygame.mouse.get_pressed()[2]:
             fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
-        start_merge_time = time.time_ns()
-        gamedata.world.fastMergeChildren()
-        end_merge_time = time.time_ns()
-        merge_time = (end_merge_time-start_merge_time)/1000000
+        merge_time = "N/A "
+        if not DO_BACKGROUND_MERGE:
+            start_merge_time = time.time_ns()
+            gamedata.world.fastMergeChildren()
+            end_merge_time = time.time_ns()
+            merge_time = (end_merge_time - start_merge_time) / 1000000
 
+        # Clear the screen/buffer
         renderer.draw_color = CLEAR_COLOUR
         renderer.clear()
-
         renderer.draw_color = (255, 255, 255, 255)
 
+        # Draw the background
         gamedata.assets.get("stone_background").draw()
 
+        # Get all solid quads and draw them
         gamedata.quads = gamedata.world.getAllQuads(tiles.SOLID)
+        draw_time_start = time.time_ns()
         for quad in gamedata.quads:
             quad.draw(gamedata.assets.get(quad.tile_type.path))
+        draw_time_end = time.time_ns()
+        draw_time = (draw_time_end - draw_time_start) / 1000000
 
+        # Update and draw physics objects
         physics_start_time = time.time_ns()
         for obj in gamedata.physics_objects:
             obj.update(gamedata)
             gamedata.assets.get("player").draw(dstrect=obj.rect)
         physics_end_time = time.time_ns()
-        physics_time = (physics_end_time-physics_start_time)/1000000
+        physics_time = (physics_end_time - physics_start_time) / 1000000
 
+        # Update and draw player
+        player.update(gamedata)
+        gamedata.assets.get("player").draw(dstrect=player.getRect())
+
+        # Refresh the window
         renderer.target = None
         buffer.draw()
         renderer.present()
 
         frame_time = clock.tick(FPS)
         gamedata.delta_time = frame_time / 1000
+
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
-            round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time} | physics objects: {len(gamedata.physics_objects)}"
-                                          f" | physics frame time: {physics_time}ms | merge frame time: {merge_time}ms")
+            round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"
+                                          f" | physics: {len(gamedata.physics_objects)}/{round(physics_time + 0.001, 3)}ms | merge time: {round(merge_time, 2)}ms"
+                                          f" | draw time: {round(draw_time, 2)}ms")
+    pygame.quit()
 
 
 def noise_hole_terrain_generation(world, screensize, seed):
@@ -159,7 +177,7 @@ def noise_hole_terrain_generation(world, screensize, seed):
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
 
     # perlin_replace(world, screensize, seed*2, tiles.DEATHSTONE, tiles.DIRT, 0.4, 0.02)
-    perlin_replace(world, screensize, seed*3, tiles.URANIUM, tiles.STONE, 0.4, 0.02)
+    perlin_replace(world, screensize, seed * 3, tiles.URANIUM, tiles.STONE, 0.4, 0.02)
 
 
 def noise_terrain_generation(world, screensize, seed):
