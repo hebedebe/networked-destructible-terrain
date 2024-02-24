@@ -17,7 +17,7 @@ class Quad:
         self.children = None
         self.depth = depth
         self.max_depth = max_depth
-        self.dirty = False
+        self.dirty = True
 
     def getVertices(self):
         vertices = [
