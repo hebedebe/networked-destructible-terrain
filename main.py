@@ -85,7 +85,7 @@ def main():
                         )
                     )
                 if event.key == pygame.K_RSHIFT:
-                    holes_terrain_generation(gamedata.world, gamedata.screensize)
+                    noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
                 if event.key == pygame.K_BACKSPACE:
                     gamedata.world.children = None
                     gamedata.world.tile_type = tiles.AIR
@@ -160,6 +160,8 @@ def main():
 
 
 def noise_hole_terrain_generation(world, screensize, seed):
+    world.tile_type = tiles.AIR
+    world.children = None
     noise_terrain_generation(world, screensize, seed)
     min_hole_size = 10
     max_hole_size = 30

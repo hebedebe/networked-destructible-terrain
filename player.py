@@ -45,13 +45,13 @@ class Player:
                 if abs(dx) > abs(dy):
                     if dx > 0:
                         self.position.x = quad.rect.right
-                    else:
+                    elif dx < 0:
                         self.position.x = quad.rect.left - self.size.x
                     self.velocity.x = 0
                 else:
                     if dy > 0:
                         self.position.y = quad.rect.bottom
-                    else:
+                    elif dy < 0:
                         self.position.y = quad.rect.top - self.size.y
                     self.velocity.y = 0
 
