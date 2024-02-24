@@ -75,21 +75,23 @@ def main():
                 if DO_BACKGROUND_MERGE:
                     gamedata.world.mergeInBackground()
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_F5:
-                    gamedata.assets = Assets(renderer)
-                if event.key == pygame.K_RETURN:
+                if event.key == pygame.K_F1:
+                    player = Player(gamedata.mouse_pos, Vector2(5, 10))
+                if event.key == pygame.K_F2:
                     gamedata.physics_objects.append(
                         physics.RigidBody(
                             gamedata.mouse_pos,
                             [10, 10]
                         )
                     )
-                if event.key == pygame.K_RSHIFT:
+                if event.key == pygame.K_F3:
                     noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
-                if event.key == pygame.K_BACKSPACE:
+                if event.key == pygame.K_F4:
                     gamedata.world.children = None
                     gamedata.world.tile_type = tiles.AIR
-                if event.key == pygame.K_SPACE:
+                if event.key == pygame.K_F5:
+                    gamedata.assets = Assets(renderer)
+                if event.key == pygame.K_F6:
                     highest_depth = 0
                     for quad in gamedata.quads:
                         if quad.depth > highest_depth:
