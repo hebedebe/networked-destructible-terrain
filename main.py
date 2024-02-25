@@ -31,6 +31,7 @@ class GameData:
         self.assets: Assets = assets
         self.physics_objects: list = []
         self.debug_mode = False
+        self.visualise_quads = False
 
 
 def main():
@@ -99,6 +100,8 @@ def main():
                             if quad.depth > highest_depth:
                                 highest_depth = quad.depth
                         clear_small_quads(gamedata.world, highest_depth)
+                    if event.key == pygame.K_F7:
+                        gamedata.visualise_quads = not gamedata.visualise_quads
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")
@@ -137,6 +140,9 @@ def main():
         draw_time_start = time.time_ns()
         for quad in gamedata.quads:
             quad.draw(gamedata.assets.get(quad.tile_type.path))
+            if quad.dirty and gamedata.visualise_quads:
+                sdl2_utils.draw_rect(renderer, quad.rect, (255, 255, 255, 255))
+
         draw_time_end = time.time_ns()
         draw_time = (draw_time_end - draw_time_start) / 1000000
 

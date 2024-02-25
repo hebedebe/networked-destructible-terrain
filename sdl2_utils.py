@@ -39,3 +39,10 @@ def draw_convex_polygon(texture: sdl2.Texture, points: list[tuple]):
 
     for i, point in enumerate(points):
         texture.draw_triangle(points[0], point, points[i - 1])
+
+
+def draw_rect(renderer, rect, colour):
+    start_colour = renderer.draw_color
+    renderer.draw_color = colour
+    renderer.draw_rect(rect)
+    renderer.draw_color = start_colour

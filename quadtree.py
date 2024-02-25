@@ -60,7 +60,7 @@ class Quad:
 
         # Recursively try to merge children first
         for child in self.children:
-            child.tryMergeChildren()
+            child.fastMergeChildren()
 
         try:
             # Check if all children have the same tile type
@@ -102,6 +102,11 @@ class Quad:
         thread = threading.Thread(target=self.tryMergeChildren)
         thread.start()
 
+    def setDirty(self):
+        self.dirty = True
+        if self.parent:
+            self.parent.setDirty()
+
     def subdivide(self):
         if self.depth >= self.max_depth:
             return
@@ -115,6 +120,9 @@ class Quad:
                  self.depth + 1, self),
             Quad(self.position + self.size // 2, self.size // 2, self.tile_type, self.max_depth, self.depth + 1, self)
         ]
+
+        self.setDirty()
+
         self.tile_type = None
 
     def queryQuad(self, position):
@@ -130,15 +138,16 @@ class Quad:
         self.queryQuad(position).tile_type = tile_type
 
     def insert(self, position, tile_type):
+        self.setDirty()
+
         if not self.rect.collidepoint(*position) or self.queryType(position) == tile_type:
             return
-
-        self.dirty = True
 
         node = self
         while True:
             if node.depth >= node.max_depth:
                 node.tile_type = tile_type
+                node.setDirty()
                 return
 
             if not node.children:
