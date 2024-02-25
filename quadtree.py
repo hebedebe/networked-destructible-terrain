@@ -138,8 +138,6 @@ class Quad:
         self.queryQuad(position).tile_type = tile_type
 
     def insert(self, position, tile_type):
-        self.setDirty()
-
         if not self.rect.collidepoint(*position) or self.queryType(position) == tile_type:
             return
 
