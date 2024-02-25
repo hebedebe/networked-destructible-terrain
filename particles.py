@@ -43,7 +43,7 @@ class ParticleSystem:
 
 
 class Particle:
-    def __init__(self, texture: sdl2.Texture, position: Vector2, velocity: Vector2 = (0, 0),
+    def __init__(self, texture: sdl2.Texture, position: Vector2 | tuple[int, int], velocity: Vector2 | tuple[int, int] = (0, 0),
                  acceleration: Vector2 = (0, 0), rotation: float = 0, rotation_per_second: float = 0,
                  scale: Vector2 = (1, 1), timescale: float = 1, scale_per_second: Vector2 = (0, 0),
                  texture_rect: pygame.Rect = None, lifetime: float | None = None):

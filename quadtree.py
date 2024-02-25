@@ -11,7 +11,7 @@ import tiles
 
 
 class Quad:
-    def __init__(self, position: Vector2, size: Vector2, tile_type: tiles.Tile, max_depth: int, depth: int = 0,
+    def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: tiles.Tile, max_depth: int, depth: int = 0,
                  parent=None):
         self.position: Vector2 = Vector2(position)
         self.parent: Quad = parent

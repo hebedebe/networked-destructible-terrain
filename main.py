@@ -9,6 +9,7 @@ import time
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
+import pygame._sdl2 as sdl2
 import noise
 from tqdm import tqdm
 
@@ -43,7 +44,6 @@ def main():
     print("Pygame init: ", pygame.init())
     print()
     pygame.print_debug_info()
-    print()
 
     os.environ['SDL_RENDER_SCALE_QUALITY'] = RENDER_FILTER
 
@@ -72,7 +72,7 @@ def main():
 
     # holes_terrain_generation(gamedata.world, screensize)
     # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
-    noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
+    # noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
 
     running = True
     while running:
