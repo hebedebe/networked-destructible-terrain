@@ -184,7 +184,7 @@ class Quad:
                     node = child
                     break
 
-    def getAllVertices(self, type_filter) -> list[tuple[int, int]]:
+    def getAllVertices(self, type_filter, max_depth=99) -> list[tuple[int, int]]:
         start_time = time.time_ns()
         quads = self.getAllQuads(type_filter)
         points = []
