@@ -36,6 +36,10 @@ class Quad:
         ]
         return vertices
 
+    def setTileType(self, tile_type):
+        self.tile_type = tile_type
+        self.texture = None
+
     def draw(self, gamedata) -> NoReturn:
         if not self.texture:
             self.texture = gamedata.assets.get(self.tile_type.path)
@@ -54,7 +58,7 @@ class Quad:
 
         if self.children:
             for child in self.children:
-                self.quad_cache[(type_filter, max_depth)].extend(child.getAllQuads(type_filter))
+                self.quad_cache[(type_filter, max_depth)].extend(child.getAllQuads(type_filter, max_depth))
 
         self.quad_cache_dirty = False
 
@@ -72,6 +76,7 @@ class Quad:
             return
 
         self.dirty = False
+        self.quad_cache_dirty = True
 
         if not self.children:
             return
@@ -85,7 +90,7 @@ class Quad:
             children_types = np.array([child.tile_type for child in self.children])
             if np.all(children_types == children_types[0]) and self.children[0].tile_type is not None:
                 # Merge children into one node and remove them
-                self.tile_type = self.children[0].tile_type
+                self.setTileType(self.children[0].tile_type)
                 self.children = None
         except Exception as e:
             print("An error occurred in tryMergeChildren. This was likely due to a thread conflict")
@@ -120,11 +125,14 @@ class Quad:
         thread = threading.Thread(target=self.tryMergeChildren)
         thread.start()
 
-    def setDirty(self) -> NoReturn:
+    def setDirty(self, do_parent=True, do_children=True) -> NoReturn:
         self.dirty = True
         self.quad_cache_dirty = True
-        if self.parent:
-            self.parent.setDirty()
+        if self.parent and do_parent:
+            self.parent.setDirty(do_children=False)
+        if self.children and do_children:
+            for child in self.children:
+                child.setDirty(do_parent=False)
 
     def subdivide(self) -> NoReturn:
         if self.depth >= self.max_depth:
@@ -153,7 +161,9 @@ class Quad:
                     return quad
 
     def setQuad(self, position, tile_type) -> NoReturn:
-        self.queryQuad(position).tile_type = tile_type
+        target_quad = self.queryQuad(position)
+        target_quad.tile_type = tile_type
+        target_quad.setDirty()
 
     def insert(self, position, tile_type) -> NoReturn:
         if not self.rect.collidepoint(*position) or self.queryType(position) == tile_type:
@@ -164,7 +174,6 @@ class Quad:
             if node.depth >= node.max_depth:
                 node.tile_type = tile_type
                 node.setDirty()
-                node.quad_cache_dirty = True
                 return
 
             if not node.children:
