@@ -30,6 +30,7 @@ class GameData:
         self.projectiles: list = []
         self.assets: Assets = assets
         self.physics_objects: list = []
+        self.debug_mode = False
 
 
 def main():
@@ -75,41 +76,46 @@ def main():
                 if DO_BACKGROUND_MERGE:
                     gamedata.world.mergeInBackground()
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_F1:
-                    player = Player(gamedata.mouse_pos, Vector2(5, 10))
-                if event.key == pygame.K_F2:
-                    gamedata.physics_objects.append(
-                        physics.RigidBody(
-                            gamedata.mouse_pos,
-                            [10, 10]
+                if gamedata.debug_mode:
+                    if event.key == pygame.K_F1:
+                        player = Player(gamedata.mouse_pos, Vector2(5, 10))
+                    if event.key == pygame.K_F2:
+                        gamedata.physics_objects.append(
+                            physics.RigidBody(
+                                gamedata.mouse_pos,
+                                [10, 10]
+                            )
                         )
-                    )
-                if event.key == pygame.K_F3:
-                    noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
-                if event.key == pygame.K_F4:
-                    gamedata.world.children = None
-                    gamedata.world.tile_type = tiles.AIR
-                if event.key == pygame.K_F5:
-                    gamedata.assets = Assets(renderer)
-                if event.key == pygame.K_F6:
-                    highest_depth = 0
-                    for quad in gamedata.quads:
-                        if quad.depth > highest_depth:
-                            highest_depth = quad.depth
-                    clear_small_quads(gamedata.world, highest_depth)
+                    if event.key == pygame.K_F3:
+                        noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
+                    if event.key == pygame.K_F4:
+                        gamedata.world.children = None
+                        gamedata.world.tile_type = tiles.AIR
+                    if event.key == pygame.K_F5:
+                        gamedata.assets = Assets(renderer)
+                    if event.key == pygame.K_F6:
+                        highest_depth = 0
+                        for quad in gamedata.quads:
+                            if quad.depth > highest_depth:
+                                highest_depth = quad.depth
+                        clear_small_quads(gamedata.world, highest_depth)
+                if event.key == pygame.K_BACKQUOTE:
+                    gamedata.debug_mode = not gamedata.debug_mode
+                    print(f"Debug mode: {gamedata.debug_mode}")
 
         # Normalise mouse position to the buffer
         gamedata.mouse_pos = Vector2(pygame.mouse.get_pos()).elementwise() * (
                 Vector2(RENDER_RESOLUTION).elementwise() / Vector2(WINDOW_RESOLUTION).elementwise())
         gamedata.mouse_pos = [int(gamedata.mouse_pos.x), int(gamedata.mouse_pos.y)]
 
-        # Draw using the mouse
-        if pygame.mouse.get_pressed()[0]:
-            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
-        if pygame.mouse.get_pressed()[1]:
-            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DEATHSTONE, 20)
-        if pygame.mouse.get_pressed()[2]:
-            fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
+        # Draw using the mouse if debug mode is enabled
+        if gamedata.debug_mode:
+            if pygame.mouse.get_pressed()[0]:
+                fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
+            if pygame.mouse.get_pressed()[1]:
+                fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DEATHSTONE, 20)
+            if pygame.mouse.get_pressed()[2]:
+                fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
         merge_time = "N/A "
         if not DO_BACKGROUND_MERGE:
@@ -144,7 +150,7 @@ def main():
 
         # Update and draw player
         player.update(gamedata)
-        gamedata.assets.get("player").draw(dstrect=player.getRect())
+        player.draw(gamedata)
 
         # Refresh the window
         renderer.target = None
@@ -157,7 +163,7 @@ def main():
         window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"
                                           f" | physics: {len(gamedata.physics_objects)}/{round(physics_time + 0.001, 3)}ms | merge time: {round(merge_time, 2)}ms"
-                                          f" | draw time: {round(draw_time, 2)}ms")
+                                          f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()
 
 

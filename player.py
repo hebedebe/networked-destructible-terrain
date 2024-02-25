@@ -62,3 +62,6 @@ class Player:
 
     def move(self, direction):
         self.velocity.x = direction * MOVEMENT_SPEED
+
+    def draw(self, gamedata):
+        gamedata.assets.get("player").draw(dstrect=self.getRect())
