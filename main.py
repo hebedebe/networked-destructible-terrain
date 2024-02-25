@@ -126,7 +126,7 @@ def main():
                             particles.Particle(
                                 gamedata.assets.get("particle"),
                                 gamedata.mouse_pos,
-                                scale_per_second=-0.5,
+                                scale_per_second=Vector2(-0.5, -0.5),
                                 rotation_per_second=90
                             )
                         )

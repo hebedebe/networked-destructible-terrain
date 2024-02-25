@@ -43,24 +43,24 @@ class ParticleSystem:
 
 
 class Particle:
-    def __init__(self, texture: sdl2.Texture, position: Vector2, velocity: Vector2 = Vector2(),
-                 acceleration: Vector2 = Vector2(), rotation: float = 0, rotation_per_second: float = 0,
-                 scale: Vector2 = Vector2(), timescale: float = 1, scale_per_second: Vector2 = Vector2(),
-                 texture_rect: pygame.Rect = None, lifetime: float = float('inf')):
+    def __init__(self, texture: sdl2.Texture, position: Vector2, velocity: Vector2 = (0, 0),
+                 acceleration: Vector2 = (0, 0), rotation: float = 0, rotation_per_second: float = 0,
+                 scale: Vector2 = (1, 1), timescale: float = 1, scale_per_second: Vector2 = (0, 0),
+                 texture_rect: pygame.Rect = None, lifetime: float | None = None):
 
         self.position = Vector2(position)
         self.velocity = Vector2(velocity)
         self.acceleration = Vector2(acceleration)
         self.rotation = rotation
         self.rotation_per_second = rotation_per_second
-        self.scale = scale
-        self.scale_per_second = scale_per_second
+        self.scale = Vector2(scale)
+        self.scale_per_second = Vector2(scale_per_second)
         self.texture = texture
         self.texture_rect = texture_rect
         self.lifetime = lifetime
         self.timescale = timescale
         self.active = True
-        self.kill = True
+        self.kill = False
 
     def update(self, gamedata):
         if not self.active:
@@ -75,9 +75,13 @@ class Particle:
 
         self.scale += self.scale_per_second * delta_time
 
-        self.lifetime -= delta_time
+        if self.lifetime is not None:
+            self.lifetime -= delta_time
+            if self.lifetime <= 0:
+                self.kill = True
+                return
 
-        if self.lifetime <= 0 or self.scale <= 0:
+        if self.scale.x <= 0 or self.scale.y <= 0:
             self.kill = True
 
     @property
@@ -89,7 +93,8 @@ class Particle:
 
     def draw(self):
         rect = self.getRect
-        self.texture.draw(srcrect=rect, dstrect=rect.move(*self.position).scale_by(*self.scale), angle=self.rotation)
+        target_rect = self.getRect.move(*self.position).scale_by(*self.scale)
+        self.texture.draw(srcrect=rect, dstrect=target_rect, angle=self.rotation)
 
 
 class Emitter:

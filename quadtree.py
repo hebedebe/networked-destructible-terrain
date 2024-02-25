@@ -46,7 +46,8 @@ class Quad:
         self.texture.draw(self.rect, self.rect)
 
     def getAllQuads(self, type_filter=None, max_depth=99) -> list:
-        type_filter = tuple(type_filter)
+        if type_filter:
+            type_filter = tuple(type_filter)
 
         if not self.quad_cache_dirty and (type_filter, max_depth) in self.quad_cache:
             return self.quad_cache[(type_filter, max_depth)]
@@ -78,6 +79,7 @@ class Quad:
         self.dirty = False
         self.quad_cache_dirty = True
 
+        # Return if the current quad has no children
         if not self.children:
             return
 
@@ -85,16 +87,12 @@ class Quad:
         for child in self.children:
             child.fastMergeChildren()
 
-        try:
-            # Check if all children have the same tile type
-            children_types = np.array([child.tile_type for child in self.children])
-            if np.all(children_types == children_types[0]) and self.children[0].tile_type is not None:
-                # Merge children into one node and remove them
-                self.setTileType(self.children[0].tile_type)
-                self.children = None
-        except Exception as e:
-            print("An error occurred in tryMergeChildren. This was likely due to a thread conflict")
-            print(e)
+        # Check if all children have the same tile type
+        children_types = np.array([child.tile_type for child in self.children])
+        if np.all(children_types == children_types[0]) and self.children[0].tile_type is not None:
+            # Merge children into one node and remove them
+            self.setTileType(self.children[0].tile_type)
+            self.children = None
 
     def tryMergeChildren(self) -> NoReturn:
         if not self.children:
@@ -128,6 +126,7 @@ class Quad:
     def setDirty(self, do_parent=True, do_children=True) -> NoReturn:
         self.dirty = True
         self.quad_cache_dirty = True
+        self.quad_cache = {}
         if self.parent and do_parent:
             self.parent.setDirty(do_children=False)
         if self.children and do_children:
