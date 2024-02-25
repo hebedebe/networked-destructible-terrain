@@ -32,6 +32,7 @@ class GameData:
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
+        self.particles = set()
 
 
 def main():
