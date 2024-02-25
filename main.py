@@ -140,7 +140,7 @@ def main():
         draw_time_start = time.time_ns()
         for quad in gamedata.quads:
             quad.draw(gamedata.assets.get(quad.tile_type.path))
-            if quad.dirty and gamedata.visualise_quads:
+            if gamedata.visualise_quads:
                 sdl2_utils.draw_rect(renderer, quad.rect, (255, 255, 255, 255))
 
         draw_time_end = time.time_ns()
