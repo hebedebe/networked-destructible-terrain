@@ -1,3 +1,5 @@
+import ez_profile
+
 import math
 import os
 import random
@@ -140,7 +142,7 @@ def main():
         gamedata.quads = gamedata.world.getAllQuads(tiles.SOLID)
         draw_time_start = time.time_ns()
         for quad in gamedata.quads:
-            quad.draw(gamedata.assets.get(quad.tile_type.path))
+            quad.draw(gamedata)
             if gamedata.visualise_quads:
                 sdl2_utils.draw_rect(renderer, quad.rect, (255, 255, 255, 255))
 

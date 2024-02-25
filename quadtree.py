@@ -22,6 +22,9 @@ class Quad:
         self.depth: int = depth
         self.max_depth: int = max_depth
         self.dirty: bool = True
+        self.quad_cache = {}
+        self.quad_cache_dirty = True
+        self.texture = None
 
     @property
     def vertices(self):
@@ -33,19 +36,29 @@ class Quad:
         ]
         return vertices
 
-    def draw(self, source: Texture) -> NoReturn:
-        source.draw(self.rect, self.rect)
+    def draw(self, gamedata) -> NoReturn:
+        if not self.texture:
+            self.texture = gamedata.assets.get(self.tile_type.path)
+        self.texture.draw(self.rect, self.rect)
 
     def getAllQuads(self, type_filter=None, max_depth=99) -> list:
-        quads = [self]
+        type_filter = tuple(type_filter)
+
+        if not self.quad_cache_dirty and (type_filter, max_depth) in self.quad_cache:
+            return self.quad_cache[(type_filter, max_depth)]
+
+        self.quad_cache[(type_filter, max_depth)] = [self]
         if type_filter:
             if self.tile_type not in type_filter or self.depth > max_depth:
-                quads = []
+                self.quad_cache[(type_filter, max_depth)] = []
 
         if self.children:
             for child in self.children:
-                quads.extend(child.getAllQuads(type_filter))
-        return quads
+                self.quad_cache[(type_filter, max_depth)].extend(child.getAllQuads(type_filter))
+
+        self.quad_cache_dirty = False
+
+        return self.quad_cache[(type_filter, max_depth)]
 
     def queryType(self, position) -> tiles.Tile:
         if not self.children or self.depth >= self.max_depth:
@@ -109,6 +122,7 @@ class Quad:
 
     def setDirty(self) -> NoReturn:
         self.dirty = True
+        self.quad_cache_dirty = True
         if self.parent:
             self.parent.setDirty()
 
@@ -150,6 +164,7 @@ class Quad:
             if node.depth >= node.max_depth:
                 node.tile_type = tile_type
                 node.setDirty()
+                node.quad_cache_dirty = True
                 return
 
             if not node.children:
