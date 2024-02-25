@@ -12,6 +12,7 @@ from pygame._sdl2 import Window, Renderer, Texture
 import noise
 from tqdm import tqdm
 
+import particles
 import sdl2_utils
 from constants import *
 from quadtree import Quad
@@ -34,11 +35,16 @@ class GameData:
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
-        self.particles = set()
+        self.particle_system = particles.ParticleSystem()
 
 
 def main():
-    pygame.init()
+    print()
+    print("Pygame init: ", pygame.init())
+    print()
+    pygame.print_debug_info()
+    print()
+
     os.environ['SDL_RENDER_SCALE_QUALITY'] = RENDER_FILTER
 
     window = Window("Slime", size=WINDOW_RESOLUTION)
@@ -83,28 +89,48 @@ def main():
                 if gamedata.debug_mode:
                     if event.key == pygame.K_F1:
                         player = Player(gamedata.mouse_pos, Vector2(5, 10))
+                        print(f"Respawned player at {gamedata.mouse_pos}")
                     if event.key == pygame.K_F2:
+                        size = [10, 10]
+                        pos = gamedata.mouse_pos
                         gamedata.physics_objects.append(
                             physics.RigidBody(
-                                gamedata.mouse_pos,
-                                [10, 10]
+                                pos,
+                                size
                             )
                         )
+                        print(f"Spawned physics object of size {size} at {pos}")
                     if event.key == pygame.K_F3:
                         noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
                     if event.key == pygame.K_F4:
                         gamedata.world.children = None
                         gamedata.world.tile_type = tiles.AIR
+                        gamedata.world.setDirty()
+                        print("Cleared world")
                     if event.key == pygame.K_F5:
+                        print("Reloading assets")
                         gamedata.assets = Assets(renderer)
                     if event.key == pygame.K_F6:
+                        print("Finding highest quad depth")
                         highest_depth = 0
                         for quad in gamedata.quads:
                             if quad.depth > highest_depth:
                                 highest_depth = quad.depth
                         clear_small_quads(gamedata.world, highest_depth)
+                        print(f"Cleared quads of depth {highest_depth}")
                     if event.key == pygame.K_F7:
                         gamedata.visualise_quads = not gamedata.visualise_quads
+                        print(f"Toggled visualise quads {gamedata.visualise_quads}")
+                    if event.key == pygame.K_F8:
+                        gamedata.particle_system.particles.add(
+                            particles.Particle(
+                                gamedata.assets.get("particle"),
+                                gamedata.mouse_pos,
+                                scale_per_second=-0.5,
+                                rotation_per_second=90
+                            )
+                        )
+                        print(f"Spawned particle at {gamedata.mouse_pos}")
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")
@@ -119,7 +145,7 @@ def main():
             if pygame.mouse.get_pressed()[0]:
                 fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DIRT, 20)
             if pygame.mouse.get_pressed()[1]:
-                fill_circle(gamedata.world, gamedata.mouse_pos, tiles.DEATHSTONE, 20)
+                fill_circle(gamedata.world, gamedata.mouse_pos, tiles.STONE, 20)
             if pygame.mouse.get_pressed()[2]:
                 fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
@@ -161,6 +187,9 @@ def main():
         player.update(gamedata)
         player.draw(gamedata)
 
+        # Update and draw particles
+        gamedata.particle_system.updateAndDraw(gamedata)
+
         # Refresh the window
         renderer.target = None
         buffer.draw()
@@ -177,29 +206,38 @@ def main():
 
 
 def noise_hole_terrain_generation(world, screensize, seed):
+    print("Generating terrain...")
     world.tile_type = tiles.AIR
     world.children = None
+    print("Emptied world contents")
+    print("Noise pass")
     noise_terrain_generation(world, screensize, seed)
+
+    print("Hole pass 1:")
     min_hole_size = 10
     max_hole_size = 30
     holes = []
 
-    for i in range(10):
+    for i in tqdm(range(10)):
         pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
         size = random.randint(min_hole_size, max_hole_size)
         holes.append([pos, size])
 
-    for hole in holes:
+    print("Hole pass 2:")
+    for hole in tqdm(holes):
         replace_circle(world, hole[0], tiles.DIRT, tiles.STONE, hole[1])
 
-    for hole in holes:
+    print("Hole pass 3:")
+    for hole in tqdm(holes):
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
 
+    print("Detail pass:")
     # perlin_replace(world, screensize, seed*2, tiles.DEATHSTONE, tiles.DIRT, 0.4, 0.02)
     perlin_replace(world, screensize, seed * 3, tiles.URANIUM, tiles.STONE, 0.4, 0.02)
 
 
 def noise_terrain_generation(world, screensize, seed):
+    print("Generating noise terrain...")
     for x in tqdm(range(screensize.width)):
         for y in range(screensize.height):
             noise_val = noise.snoise2(x * FREQUENCY[0] + seed, y * FREQUENCY[1] + seed)
@@ -236,6 +274,7 @@ def clear_small_quads(world: Quad, kill_depth):
         if quad.depth >= kill_depth:
             quad.tile_type = None
             quad.children = None
+    world.setDirty()
     world.mergeInBackground()
 
 

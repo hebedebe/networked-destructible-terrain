@@ -26,6 +26,21 @@ class ParticleSystem:
         for particle in self.particles:
             particle.draw()
 
+    def updateAndDraw(self, gamedata):
+        dead_particles: set[Particle] = set()
+        dead_emitters: set[Emitter] = set()
+
+        ...  # emitter updates here
+
+        for particle in self.particles:
+            particle.update(gamedata)
+            particle.draw()
+            if particle.kill:
+                dead_particles.add(particle)
+
+        for particle in dead_particles:
+            self.particles.remove(particle)
+
 
 class Particle:
     def __init__(self, texture: sdl2.Texture, position: Vector2, velocity: Vector2 = Vector2(),
@@ -60,7 +75,10 @@ class Particle:
 
         self.scale += self.scale_per_second * delta_time
 
-        self.lifetime += delta_time
+        self.lifetime -= delta_time
+
+        if self.lifetime <= 0 or self.scale <= 0:
+            self.kill = True
 
     @property
     def getRect(self):
