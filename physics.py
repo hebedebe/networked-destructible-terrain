@@ -10,6 +10,7 @@ class RigidBody:
     def __init__(self, pos, size):
         self.rect = pygame.Rect(pos, size)
         self.velocity = Vector2()
+        self.kill = False
 
     def update(self, gamedata):
         self.velocity.y += 981 * gamedata.delta_time
@@ -20,6 +21,10 @@ class RigidBody:
         new_rect.y += self.velocity.y * gamedata.delta_time
 
         # Check for collisions with tiles
+        if not new_rect.colliderect(gamedata.world.rect):
+            self.kill = True
+            return
+
         for quad in gamedata.world.findQuadsForCollision(new_rect, tiles.SOLID, gamedata.world.max_depth):
             if new_rect.colliderect(quad.rect):
                 self.handle_collision(quad)

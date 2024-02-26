@@ -177,9 +177,16 @@ def main():
 
         # Update and draw physics objects
         physics_start_time = time.time_ns()
+        killed_objects = []
         for obj in gamedata.physics_objects:
             obj.update(gamedata)
+            if obj.kill:
+                killed_objects.append(obj)
+                continue
             gamedata.assets.get("player").draw(dstrect=obj.rect)
+        for obj in killed_objects:
+            gamedata.physics_objects.remove(obj)
+            print("Killed physics object (Out of bounds)")
         physics_end_time = time.time_ns()
         physics_time = (physics_end_time - physics_start_time) / 1000000
 
@@ -198,11 +205,12 @@ def main():
         frame_time = clock.tick(FPS)
         gamedata.delta_time = frame_time / 1000
 
-        window.title = f"Filled quads: {len(gamedata.quads)} | mouse position: {gamedata.mouse_pos} | FPS: " + str(
+        window.title = f"Filled quads: {len(gamedata.quads)} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"
-                                          f" | physics: {len(gamedata.physics_objects)}/{round(physics_time + 0.001, 3)}ms | merge time: {round(merge_time, 2)}ms"
+                                          f" | merge time: {round(merge_time, 2)}ms"
                                           f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()
+
 
 
 def noise_hole_terrain_generation(world, screensize, seed):
