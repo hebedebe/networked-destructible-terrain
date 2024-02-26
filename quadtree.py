@@ -24,7 +24,6 @@ class Quad:
         self.dirty: bool = True
         self.quad_cache = {}
         self.quad_cache_dirty = True
-        self.texture = None
 
     @property
     def vertices(self):
@@ -38,12 +37,10 @@ class Quad:
 
     def setTileType(self, tile_type):
         self.tile_type = tile_type
-        self.texture = None
+        self.setDirty()
 
     def draw(self, gamedata) -> NoReturn:
-        if not self.texture:
-            self.texture = gamedata.assets.get(self.tile_type.path)
-        self.texture.draw(self.rect, self.rect)
+        gamedata.assets.get(self.tile_type.path).draw(self.rect, self.rect)
 
     def getAllQuads(self, type_filter=None, max_depth=99) -> list:
         if type_filter:

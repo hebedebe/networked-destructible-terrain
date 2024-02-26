@@ -1,8 +1,10 @@
 from pygame import Vector2
 import pygame
+import pygame._sdl2 as sdl2
 
 import tiles
 from constants import *
+
 
 class Player:
     def __init__(self, position, size):
@@ -27,12 +29,17 @@ class Player:
         # Collision detection with quads
         self.handle_collision(gamedata)
 
-    def getRect(self):
+    @property
+    def rect(self):
         return pygame.Rect(self.position, self.size)
+
+    @property
+    def center(self):
+        return Vector2(self.rect.center)
 
     def handle_collision(self, gamedata):
         # Check collision with quads
-        player_rect = self.getRect()
+        player_rect = self.rect
         floor_rect = pygame.Rect(player_rect.bottomleft, [player_rect.w, 3])
         if not floor_rect.collidelist(gamedata.world.findQuadsForCollision(floor_rect, tiles.SOLID)):  # needs to be inverted for some reason
             self.on_ground = True
@@ -64,4 +71,19 @@ class Player:
         self.velocity.x = direction * MOVEMENT_SPEED
 
     def draw(self, gamedata):
-        gamedata.assets.get("player").draw(dstrect=self.getRect())
+        gamedata.assets.get("player").draw(dstrect=self.rect)
+
+        ui_tex: sdl2.Texture = gamedata.assets.get("blank")
+
+        # Draw the mouse direction triangle
+        tri_dist = 10
+        tri_sizes = (5, 7, 5)
+
+        mouse_direction = (Vector2(gamedata.mouse_pos) - self.center).normalize()
+        tri_center = self.center + mouse_direction * tri_dist
+
+        point_1 = tri_center + mouse_direction * tri_sizes[1]
+        point_2 = tri_center + Vector2(mouse_direction).rotate(60) * tri_sizes[0]
+        point_3 = tri_center + Vector2(mouse_direction).rotate(-60) * tri_sizes[2]
+
+        ui_tex.draw_triangle(point_1, point_2, point_3)

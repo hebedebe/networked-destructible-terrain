@@ -3,6 +3,7 @@ import os
 import random
 import threading
 import time
+import pickle
 
 from pygame import Vector2
 import pygame
@@ -21,7 +22,8 @@ from player import Player
 
 
 class GameData:
-    def __init__(self, delta_time, timescale, world, screensize, mouse_pos, assets):
+    def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets):
+        self.renderer: Renderer = renderer
         self.delta_time: float = delta_time
         self.timescale: float = timescale
         self.world: Quad = world
@@ -57,6 +59,7 @@ def main():
     pygame.time.set_timer(MERGE_QUADS, MERGE_FREQUENCY)
 
     gamedata = GameData(
+        renderer,
         0,
         1,
         Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
@@ -117,7 +120,7 @@ def main():
                         print(f"Cleared quads of depth {highest_depth}")
                     if event.key == pygame.K_F7:
                         gamedata.visualise_quads = not gamedata.visualise_quads
-                        print(f"Toggled visualise quads {gamedata.visualise_quads}")
+                        print(f"Toggled visualise quads to {gamedata.visualise_quads}")
                     if event.key == pygame.K_F8:
                         gamedata.particle_system.particles.add(
                             particles.Particle(
@@ -128,6 +131,11 @@ def main():
                             )
                         )
                         print(f"Spawned particle at {gamedata.mouse_pos}")
+                    if event.key == pygame.K_F9:
+                        print("Pickling world...")
+                        with open("world.pickle", "wb") as file:
+                            pickle.dump(gamedata.world, file)
+                        print("Pickled world to 'world.pickle'")
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")

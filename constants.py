@@ -1,4 +1,4 @@
-RENDER_RESOLUTION = 512, 512
+RENDER_RESOLUTION = 256, 256
 WINDOW_RESOLUTION = 700, 700
 
 RENDER_FILTER = '0'  # 0 is none/point, 1 is bilinear and 2 is anisotropic. Needs to be a string for some reason
