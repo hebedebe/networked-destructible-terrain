@@ -79,7 +79,8 @@ class Player:
         tri_dist = 10
         tri_sizes = (5, 7, 5)
 
-        mouse_direction = (Vector2(gamedata.mouse_pos) - self.center).normalize()
+        mouse_direction_non_normalised = (Vector2(gamedata.mouse_pos) - self.center)
+        mouse_direction = mouse_direction_non_normalised.normalize() if mouse_direction_non_normalised.magnitude() != 0 else Vector2()
         tri_center = self.center + mouse_direction * tri_dist
 
         point_1 = tri_center + mouse_direction * tri_sizes[1]
@@ -87,3 +88,6 @@ class Player:
         point_3 = tri_center + Vector2(mouse_direction).rotate(-60) * tri_sizes[2]
 
         ui_tex.draw_triangle(point_1, point_2, point_3)
+
+        target_pos = gamedata.world.findCollisionPoint(self.center, mouse_direction, tiles.SOLID)
+        gamedata.renderer.draw_line(self.center, target_pos)

@@ -11,7 +11,8 @@ import tiles
 
 
 class Quad:
-    def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: tiles.Tile, max_depth: int, depth: int = 0,
+    def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: tiles.Tile,
+                 max_depth: int, depth: int = 0,
                  parent=None):
         self.position: Vector2 = Vector2(position)
         self.parent: Quad = parent
@@ -232,3 +233,20 @@ class Quad:
             relevant_quads.append(self)
 
         return relevant_quads
+
+    def findCollisionPoint(self, start_pos: Vector2, direction: Vector2, type_filter, max_iterations: float = 1024) -> Vector2:
+        # Iterate until collision or out of bounds
+        current_pos = start_pos
+        iterations = 0
+
+        while iterations < max_iterations:
+            iterations += 1
+
+            # Check if the current position collides with the quad
+            if self.queryType(current_pos) in type_filter:
+                return current_pos  # Collision detected
+
+            # Move the current position along the direction vector
+            current_pos += direction
+
+        return start_pos + direction * max_iterations
