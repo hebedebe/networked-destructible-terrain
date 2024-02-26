@@ -1,5 +1,3 @@
-# import ez_profile
-
 import math
 import os
 import random
@@ -9,7 +7,6 @@ import time
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
-import pygame._sdl2 as sdl2
 import noise
 from tqdm import tqdm
 
@@ -247,7 +244,7 @@ def noise_hole_terrain_generation(world, screensize, seed):
 def noise_terrain_generation(world, screensize, seed):
     print("Generating noise terrain...")
     for x in tqdm(range(screensize.width)):
-        for y in range(screensize.height):
+        for y in tqdm(range(screensize.height), leave=False):
             noise_val = noise.snoise2(x * FREQUENCY[0] + seed, y * FREQUENCY[1] + seed)
             noise_val += (y / screensize.height) ** 2 - 0.2
             if noise_val > 0.2:
