@@ -98,6 +98,21 @@ def explosion(gamedata, center, radius):
             )
         )
 
+    for i in range(60):
+        vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
+        if vel != Vector2():
+            vel = vel.normalize() * random.randint(0, 100)
+        gamedata.particle_system.particles.add(
+            particles.Particle(
+                gamedata.assets.get("smoke_particle_" + str(random.randint(1, 3))),
+                center,
+                vel,
+                scale_per_second=Vector2(-1, -1) * (radius/10),
+                drag=0.3
+            )
+        )
+
+
 
 def fill_circle(world, center, tile_type, radius):
     if DO_THREADED_INSERT:
