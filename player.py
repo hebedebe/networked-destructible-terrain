@@ -2,7 +2,9 @@ from pygame import Vector2
 import pygame
 import pygame._sdl2 as sdl2
 
+import projectiles
 import tiles
+import timer
 from constants import *
 
 
@@ -12,6 +14,8 @@ class Player:
         self.velocity = Vector2(0, 0)
         self.size = Vector2(size)
         self.on_ground = False
+        self.primary_timer = timer.Timer(0.2)
+        self.secondary_timer = timer.Timer(0.2)
 
     def update(self, gamedata):
         # Apply gravity
@@ -26,6 +30,15 @@ class Player:
         if keys[pygame.K_w]:
             self.jump()
 
+        if pygame.mouse.get_pressed()[0] and not gamedata.debug_mode and self.primary_timer.ready:
+            gamedata.projectiles.append(
+                projectiles.Projectile(
+                    projectiles.FIREBALL,
+                    self.center,
+                    self.mouse_direction(gamedata)
+                )
+            )
+
         # Collision detection with quads
         self.handle_collision(gamedata)
 
@@ -36,6 +49,11 @@ class Player:
     @property
     def center(self):
         return Vector2(self.rect.center)
+
+    def mouse_direction(self, gamedata) -> Vector2:
+        mouse_direction_non_normalised = (Vector2(gamedata.mouse_pos) - self.center)
+        mouse_direction = mouse_direction_non_normalised.normalize() if mouse_direction_non_normalised.magnitude() != 0 else Vector2()
+        return mouse_direction
 
     def handle_collision(self, gamedata):
         # Check collision with quads
@@ -79,13 +97,12 @@ class Player:
         tri_dist = 10
         tri_sizes = (5, 7, 5)
 
-        mouse_direction_non_normalised = (Vector2(gamedata.mouse_pos) - self.center)
-        mouse_direction = mouse_direction_non_normalised.normalize() if mouse_direction_non_normalised.magnitude() != 0 else Vector2()
+        mouse_direction = self.mouse_direction(gamedata)
         tri_center = self.center + mouse_direction * tri_dist
 
         point_1 = tri_center + mouse_direction * tri_sizes[1]
-        point_2 = tri_center + Vector2(mouse_direction).rotate(60) * tri_sizes[0]
-        point_3 = tri_center + Vector2(mouse_direction).rotate(-60) * tri_sizes[2]
+        point_2 = tri_center + mouse_direction.rotate(60) * tri_sizes[0]
+        point_3 = tri_center + mouse_direction.rotate(-60) * tri_sizes[2]
 
         ui_tex.draw_triangle(point_1, point_2, point_3)
 

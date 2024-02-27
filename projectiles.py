@@ -8,20 +8,20 @@ from world_utils import explosion
 
 
 @dataclass
-class ProjectileContainer:
+class ProjectileProperties:
     speed: int
-    gravity: Vector2
     radius: int
     explosion_radius: int
     damage: float
     texture_name: str
+    gravity: Vector2
 
 
 class Projectile:
-    def __init__(self, properties: ProjectileContainer, pos: Vector2, vel: Vector2):
-        self.properties: ProjectileContainer = properties
+    def __init__(self, properties: ProjectileProperties, pos: Vector2, direction: Vector2):
+        self.properties: ProjectileProperties = properties
         self.pos = pos
-        self.vel = vel
+        self.vel = direction * self.properties.speed
         self.kill = False
 
     @property
@@ -31,9 +31,12 @@ class Projectile:
         return rect
 
     def update(self, gamedata):
+        self.vel += self.properties.gravity * gamedata.delta_time
+        self.pos += self.vel * gamedata.delta_time
+
         rect = self.rect
 
-        if gamedata.world.getQuadsForCollision(rect, tiles.SOLID):
+        if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
             explosion(gamedata.world, self.pos, self.properties.explosion_radius)
             self.kill = True
 
@@ -41,3 +44,4 @@ class Projectile:
         gamedata.assets.get(self.properties.texture_name).draw(dstrect=self.rect)
 
 
+FIREBALL = ProjectileProperties(200, 3, 5, 1, "particle", Vector2())

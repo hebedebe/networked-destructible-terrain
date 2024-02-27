@@ -80,7 +80,7 @@ def clear_small_quads(world: Quad, kill_depth):
 
 
 def explosion(world, center, radius):
-    _replace_circle(world, center, tiles.AIR, tiles.SOLID, radius)
+    _fill_circle(world, center, tiles.AIR, radius)
 
 
 def fill_circle(world, center, tile_type, radius):
@@ -92,6 +92,7 @@ def fill_circle(world, center, tile_type, radius):
 
 
 def _fill_circle(world, center, tile_type, radius):
+    center = [int(center[0]), int(center[1])]
     for x in range(center[0] - radius, center[0] + radius + 1):
         for y in range(center[1] - radius, center[1] + radius + 1):
             if (x - center[0]) ** 2 + (y - center[1]) ** 2 <= radius ** 2:

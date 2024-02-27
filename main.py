@@ -223,6 +223,7 @@ def main():
 
         window.title = f"Filled quads: {len(gamedata.quads)} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"
+                                          f" | delta: {gamedata.delta_time}"
                                           f" | merge time: {round(merge_time, 2)}ms"
                                           f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()

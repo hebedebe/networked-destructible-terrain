@@ -5,7 +5,7 @@ RENDER_FILTER = '0'  # 0 is none/point, 1 is bilinear and 2 is anisotropic. Need
 
 CLEAR_COLOUR = (0, 0, 0, 255)
 
-FPS = 999
+FPS = 1440
 FREQUENCY = [0.01, 0.01]
 
 GRAVITY = 500
