@@ -34,7 +34,7 @@ class Player:
             gamedata.projectiles.append(
                 projectiles.Projectile(
                     projectiles.FIREBALL,
-                    self.center,
+                    self.center + self.mouse_direction(gamedata) * 4,
                     self.mouse_direction(gamedata)
                 )
             )

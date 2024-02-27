@@ -36,7 +36,7 @@ class GameData:
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
-        self.particle_system = particles.ParticleSystem()
+        self.particle_system: particles.ParticleSystem = particles.ParticleSystem()
 
 
 def main():

@@ -46,7 +46,7 @@ class Particle:
     def __init__(self, texture: sdl2.Texture, position: Vector2 | tuple[int, int], velocity: Vector2 | tuple[int, int] = (0, 0),
                  acceleration: Vector2 = (0, 0), rotation: float = 0, rotation_per_second: float = 0,
                  scale: Vector2 = (1, 1), timescale: float = 1, scale_per_second: Vector2 = (0, 0),
-                 texture_rect: pygame.Rect = None, lifetime: float | None = None):
+                 texture_rect: pygame.Rect = None, lifetime: float | None = None, drag: float = 0):
 
         self.position = Vector2(position)
         self.velocity = Vector2(velocity)
@@ -59,6 +59,7 @@ class Particle:
         self.texture_rect = texture_rect
         self.lifetime = lifetime
         self.timescale = timescale
+        self.drag = drag
         self.active = True
         self.kill = False
 
@@ -68,7 +69,7 @@ class Particle:
 
         delta_time = gamedata.delta_time * self.timescale
 
-        self.velocity += self.acceleration * delta_time
+        self.velocity += (self.acceleration - (self.velocity * self.drag)) * delta_time
         self.position += self.velocity * delta_time
 
         self.rotation += self.rotation_per_second * delta_time

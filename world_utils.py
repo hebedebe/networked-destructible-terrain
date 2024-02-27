@@ -1,3 +1,6 @@
+from pygame import Vector2
+
+import particles
 import tiles
 import random
 from tqdm import tqdm
@@ -79,8 +82,21 @@ def clear_small_quads(world: Quad, kill_depth):
     world.mergeInBackground()
 
 
-def explosion(world, center, radius):
-    _fill_circle(world, center, tiles.AIR, radius)
+def explosion(gamedata, center, radius):
+    _fill_circle(gamedata.world, center, tiles.AIR, radius)
+    for i in range(20):
+        vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
+        if vel != Vector2():
+            vel = vel.normalize() * random.randint(50, 200)
+        gamedata.particle_system.particles.add(
+            particles.Particle(
+                gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
+                center,
+                vel,
+                scale_per_second=Vector2(-3, -3) * (radius/10),
+                drag=0.2
+            )
+        )
 
 
 def fill_circle(world, center, tile_type, radius):

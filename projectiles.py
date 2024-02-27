@@ -37,11 +37,11 @@ class Projectile:
         rect = self.rect
 
         if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
-            explosion(gamedata.world, self.pos, self.properties.explosion_radius)
+            explosion(gamedata, self.pos, self.properties.explosion_radius)
             self.kill = True
 
     def draw(self, gamedata):
         gamedata.assets.get(self.properties.texture_name).draw(dstrect=self.rect)
 
 
-FIREBALL = ProjectileProperties(200, 3, 5, 1, "particle", Vector2())
+FIREBALL = ProjectileProperties(200, 3, 10, 1, "particle", Vector2(0, 300))
