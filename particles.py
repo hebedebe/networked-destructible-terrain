@@ -94,7 +94,8 @@ class Particle:
 
     def draw(self):
         rect = self.getRect
-        target_rect = self.getRect.move(*self.position).scale_by(*self.scale)
+        target_rect = self.getRect.scale_by(*self.scale)
+        target_rect.center = self.position
         self.texture.draw(srcrect=rect, dstrect=target_rect, angle=self.rotation)
 
 

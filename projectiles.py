@@ -2,7 +2,9 @@ import pygame
 from pygame import Vector2
 import pygame._sdl2 as sdl2
 from dataclasses import dataclass
+import random
 
+import particles
 import tiles
 from world_utils import explosion
 
@@ -15,6 +17,7 @@ class ProjectileProperties:
     damage: float
     texture_name: str
     gravity: Vector2
+    update_funcs: list
 
 
 class Projectile:
@@ -36,6 +39,13 @@ class Projectile:
 
         rect = self.rect
 
+        for func in self.properties.update_funcs:
+            func(gamedata, self)
+
+        if not gamedata.world.rect.colliderect(rect):
+            self.kill = True
+            return
+
         if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
             explosion(gamedata, self.pos, self.properties.explosion_radius)
             self.kill = True
@@ -44,4 +54,16 @@ class Projectile:
         gamedata.assets.get(self.properties.texture_name).draw(dstrect=self.rect)
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "particle", Vector2(0, 300))
+def fireball_trail(gamedata, projectile):
+    gamedata.particle_system.particles.add(
+        particles.Particle(
+            gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
+            projectile.pos,
+            Vector2(random.randint(-10, 10), random.randint(-10, 10)),
+            scale_per_second=Vector2(-3, -3),
+            drag=0.2
+        )
+    )
+
+
+FIREBALL = ProjectileProperties(200, 3, 10, 1, "particle", Vector2(0, 300), [fireball_trail])
