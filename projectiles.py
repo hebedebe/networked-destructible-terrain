@@ -18,6 +18,7 @@ class ProjectileProperties:
     texture_name: str
     gravity: Vector2
     update_funcs: list
+    impact_funcs: list
 
 
 class Projectile:
@@ -48,6 +49,8 @@ class Projectile:
 
         if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
             explosion(gamedata, self.pos, self.properties.explosion_radius)
+            for func in self.properties.impact_funcs:
+                func(gamedata, self)
             self.kill = True
 
     def draw(self, gamedata):
@@ -66,4 +69,4 @@ def fireball_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "particle", Vector2(0, 300), [fireball_trail])
+FIREBALL = ProjectileProperties(200, 3, 10, 1, "fire_particle_1", Vector2(0, 300), [fireball_trail], [])
