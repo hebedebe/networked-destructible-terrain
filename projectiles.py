@@ -69,4 +69,4 @@ def fireball_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "fire_particle_1", Vector2(0, 300), [fireball_trail], [])
+FIREBALL = ProjectileProperties(200, 3, 10, 1, "flame_particle_1", Vector2(0, 300), [fireball_trail], [])
