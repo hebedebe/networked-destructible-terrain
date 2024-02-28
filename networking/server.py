@@ -1,5 +1,5 @@
 import socket
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import threading
 
 
@@ -8,6 +8,7 @@ class ConnectionManager:
     s: socket.socket
     IP: str
     PORT: int
+    clients: list = field(default_factory=list)
     running: bool = True
 
 
@@ -22,6 +23,7 @@ def connection_listener(socket_manager: ConnectionManager):
     while socket_manager.running:
         socket_manager.s.listen(5)
         client = socket_manager.s.accept()
+        socket_manager.clients.append(client)
         print(f"Connected to client {client}")
 
 
@@ -41,13 +43,15 @@ def main():
     start_daemon_thread(connection_listener, [socket_manager])
 
     while socket_manager.running:
-        command = input(">").split()
+        command = input("\n> ").split()
         match command[0]:
             case "sendall":
                 data = (''.join(command[1:])).encode()
                 socket_manager.s.sendall(data)
                 print("Sent!")
-            case "exit":
+            case "clients":
+                print(socket_manager.clients)
+            case "stop":
                 socket_manager.running = False
 
 
