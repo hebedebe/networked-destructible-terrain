@@ -3,6 +3,7 @@ from pygame import Vector2
 import pygame._sdl2 as sdl2
 from dataclasses import dataclass
 import random
+from typing import Callable
 
 import particles
 import tiles
@@ -17,15 +18,19 @@ class ProjectileProperties:
     damage: float
     texture_name: str
     gravity: Vector2
-    update_funcs: list
+    init_funcs: list[Callable]
+    update_funcs: list[Callable]
+    impact_funcs: list[Callable]
 
 
 class Projectile:
-    def __init__(self, properties: ProjectileProperties, pos: Vector2, direction: Vector2):
+    def __init__(self, properties: ProjectileProperties, pos: Vector2, direction: Vector2, gamedata):
         self.properties: ProjectileProperties = properties
         self.pos = pos
         self.vel = direction * self.properties.speed
         self.kill = False
+        for func in properties.init_funcs:
+            func(gamedata, self)
 
     @property
     def rect(self) -> pygame.Rect:
@@ -48,13 +53,18 @@ class Projectile:
 
         if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
             explosion(gamedata, self.pos, self.properties.explosion_radius)
-            self.kill = True
+            for func in self.properties.impact_funcs:
+                func(gamedata, self)
 
     def draw(self, gamedata):
         gamedata.assets.get(self.properties.texture_name).draw(dstrect=self.rect)
 
 
-def fireball_trail(gamedata, projectile):
+def kill_on_impact(gamedata, projectile):
+    projectile.kill = True
+
+
+def fire_trail(gamedata, projectile):
     gamedata.particle_system.particles.add(
         particles.Particle(
             gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
@@ -66,4 +76,5 @@ def fireball_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "particle", Vector2(0, 300), [fireball_trail])
+FIREBALL = ProjectileProperties(200, 3, 10, 3, "flame_particle_1", Vector2(0, 300), [], [fire_trail], [kill_on_impact])
+BOULDER = ProjectileProperties(20, 10, 0, 2, "player", Vector2(0, 600), [], [], [])
