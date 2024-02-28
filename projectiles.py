@@ -1,6 +1,5 @@
 import pygame
 from pygame import Vector2
-import pygame._sdl2 as sdl2
 from dataclasses import dataclass
 import random
 from typing import Callable

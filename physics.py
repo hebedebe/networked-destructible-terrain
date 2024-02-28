@@ -1,9 +1,7 @@
 import pygame
 from pygame import Vector2
-import math
 
 import tiles
-from constants import *
 
 
 class RigidBody:

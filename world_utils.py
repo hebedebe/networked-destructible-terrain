@@ -1,13 +1,13 @@
 from pygame import Vector2
+import random
+from tqdm import tqdm
+import threading
+import noise
 
 import particles
 import tiles
-import random
-from tqdm import tqdm
-import noise
 from constants import *
 from quadtree import Quad
-import threading
 
 def noise_hole_terrain_generation(world, screensize, seed):
     print("Generating terrain...")

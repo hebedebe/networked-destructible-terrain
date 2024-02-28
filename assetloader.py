@@ -1,5 +1,3 @@
-import time
-
 import pygame
 from pygame._sdl2 import Texture
 from glob import glob

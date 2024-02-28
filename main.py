@@ -1,15 +1,12 @@
 import math
 import os
 import random
-import threading
 import time
 import pickle
 
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
-import noise
-from tqdm import tqdm
 
 import particles
 import sdl2_utils

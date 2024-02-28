@@ -1,4 +1,3 @@
-import pygame._sdl2 as sdl2
 from enum import Enum, auto
 
 
