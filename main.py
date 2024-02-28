@@ -62,7 +62,7 @@ def main():
     gamedata = GameData(
         renderer,
         0,
-        1,
+        0.2,
         Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
         screensize,
         Vector2(),
@@ -219,7 +219,7 @@ def main():
         renderer.present()
 
         frame_time = clock.tick(FPS)
-        gamedata.delta_time = frame_time / 1000
+        gamedata.delta_time = frame_time / 1000 * gamedata.timescale
 
         window.title = f"Filled quads: {len(gamedata.quads)} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"
