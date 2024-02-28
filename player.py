@@ -14,6 +14,8 @@ class Player:
         self.velocity = Vector2(0, 0)
         self.size = Vector2(size)
         self.on_ground = False
+        self.primary_projectile = projectiles.FIREBALL
+        self.secondary_projectile = projectiles.FIREBALL
         self.primary_timer = timer.Timer(0.2)
         self.secondary_timer = timer.Timer(0.2)
 
@@ -33,7 +35,16 @@ class Player:
         if pygame.mouse.get_pressed()[0] and not gamedata.debug_mode and self.primary_timer.ready:
             gamedata.projectiles.append(
                 projectiles.Projectile(
-                    projectiles.FIREBALL,
+                    self.primary_projectile,
+                    self.center + self.mouse_direction(gamedata) * 4,
+                    self.mouse_direction(gamedata)
+                )
+            )
+
+        if pygame.mouse.get_pressed()[2] and not gamedata.debug_mode and self.secondary_timer.ready:
+            gamedata.projectiles.append(
+                projectiles.Projectile(
+                    self.secondary_projectile,
                     self.center + self.mouse_direction(gamedata) * 4,
                     self.mouse_direction(gamedata)
                 )
