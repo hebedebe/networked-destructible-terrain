@@ -34,7 +34,7 @@ class Projectile:
 
     @property
     def rect(self) -> pygame.Rect:
-        rect = pygame.Rect(0, 0, self.properties.radius*2, self.properties.radius*2)
+        rect = pygame.Rect(0, 0, self.properties.radius * 2, self.properties.radius * 2)
         rect.center = self.pos
         return rect
 
@@ -52,7 +52,6 @@ class Projectile:
             return
 
         if gamedata.world.findQuadsForCollision(rect, tiles.SOLID):
-            explosion(gamedata, self.pos, self.properties.explosion_radius)
             for func in self.properties.impact_funcs:
                 func(gamedata, self)
 
@@ -62,6 +61,14 @@ class Projectile:
 
 def kill_on_impact(gamedata, projectile):
     projectile.kill = True
+
+
+def explode_on_impact(gamedata, projectile):
+    explosion(gamedata, projectile.pos, projectile.properties.explosion_radius)
+
+
+def reset_velocity_on_impact(gamedata, projectile):
+    projectile.vel = Vector2()
 
 
 def fire_trail(gamedata, projectile):
@@ -76,5 +83,6 @@ def fire_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 3, "flame_particle_1", Vector2(0, 300), [], [fire_trail], [kill_on_impact])
-BOULDER = ProjectileProperties(20, 10, 0, 2, "player", Vector2(0, 600), [], [], [])
+FIREBALL = ProjectileProperties(200, 3, 10, 3, "flame_particle_1", Vector2(0, 300), [], [fire_trail],
+                                [explode_on_impact, kill_on_impact])
+BOULDER = ProjectileProperties(20, 10, 0, 2, "player", Vector2(0, 600), [], [], [reset_velocity_on_impact])

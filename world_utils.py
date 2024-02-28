@@ -36,7 +36,7 @@ def noise_hole_terrain_generation(world, screensize, seed):
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
 
     print("Detail pass:")
-    perlin_replace(world, screensize, seed*2, tiles.DEATHSTONE, tiles.DIRT, 0.4, 0.02)
+    # perlin_replace(world, screensize, seed*2, tiles.DEATHSTONE, tiles.DIRT, 0.4, 0.02)
     perlin_replace(world, screensize, seed * 3, tiles.URANIUM, tiles.STONE, 0.4, 0.02)
 
 
