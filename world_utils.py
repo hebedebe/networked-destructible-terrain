@@ -93,7 +93,7 @@ def explosion(gamedata, center, radius):
                 gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
                 center,
                 vel,
-                scale_per_second=Vector2(-3, -3) * (radius/10),
+                scale_per_second=Vector2(-3, -3),
                 drag=0.2
             )
         )
@@ -107,7 +107,7 @@ def explosion(gamedata, center, radius):
                 gamedata.assets.get("smoke_particle_" + str(random.randint(1, 3))),
                 center,
                 vel,
-                scale_per_second=Vector2(-1, -1) * (radius/10),
+                scale_per_second=Vector2(-1, -1),
                 drag=0.3
             )
         )

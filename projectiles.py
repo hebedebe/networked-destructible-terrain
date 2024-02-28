@@ -3,6 +3,7 @@ from pygame import Vector2
 import pygame._sdl2 as sdl2
 from dataclasses import dataclass
 import random
+from typing import Callable
 
 import particles
 import tiles
@@ -17,9 +18,9 @@ class ProjectileProperties:
     damage: float
     texture_name: str
     gravity: Vector2
-    init_funcs: list
-    update_funcs: list
-    impact_funcs: list
+    init_funcs: list[Callable]
+    update_funcs: list[Callable]
+    impact_funcs: list[Callable]
 
 
 class Projectile:
@@ -75,4 +76,5 @@ def fire_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "flame_particle_1", Vector2(0, 300), [], [fire_trail], [kill_on_impact])
+FIREBALL = ProjectileProperties(200, 3, 10, 3, "flame_particle_1", Vector2(0, 300), [], [fire_trail], [kill_on_impact])
+BOULDER = ProjectileProperties(20, 10, 0, 2, "player", Vector2(0, 600), [], [], [])
