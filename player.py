@@ -37,7 +37,8 @@ class Player:
                 projectiles.Projectile(
                     self.primary_projectile,
                     self.center + self.mouse_direction(gamedata) * 4,
-                    self.mouse_direction(gamedata)
+                    self.mouse_direction(gamedata),
+                    gamedata
                 )
             )
 
@@ -46,7 +47,8 @@ class Player:
                 projectiles.Projectile(
                     self.secondary_projectile,
                     self.center + self.mouse_direction(gamedata) * 4,
-                    self.mouse_direction(gamedata)
+                    self.mouse_direction(gamedata),
+                    gamedata
                 )
             )
 

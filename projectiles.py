@@ -17,16 +17,19 @@ class ProjectileProperties:
     damage: float
     texture_name: str
     gravity: Vector2
+    init_funcs: list
     update_funcs: list
     impact_funcs: list
 
 
 class Projectile:
-    def __init__(self, properties: ProjectileProperties, pos: Vector2, direction: Vector2):
+    def __init__(self, properties: ProjectileProperties, pos: Vector2, direction: Vector2, gamedata):
         self.properties: ProjectileProperties = properties
         self.pos = pos
         self.vel = direction * self.properties.speed
         self.kill = False
+        for func in properties.init_funcs:
+            func(gamedata, self)
 
     @property
     def rect(self) -> pygame.Rect:
@@ -51,13 +54,16 @@ class Projectile:
             explosion(gamedata, self.pos, self.properties.explosion_radius)
             for func in self.properties.impact_funcs:
                 func(gamedata, self)
-            self.kill = True
 
     def draw(self, gamedata):
         gamedata.assets.get(self.properties.texture_name).draw(dstrect=self.rect)
 
 
-def fireball_trail(gamedata, projectile):
+def kill_on_impact(gamedata, projectile):
+    projectile.kill = True
+
+
+def fire_trail(gamedata, projectile):
     gamedata.particle_system.particles.add(
         particles.Particle(
             gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
@@ -69,4 +75,4 @@ def fireball_trail(gamedata, projectile):
     )
 
 
-FIREBALL = ProjectileProperties(200, 3, 10, 1, "flame_particle_1", Vector2(0, 300), [fireball_trail], [])
+FIREBALL = ProjectileProperties(200, 3, 10, 1, "flame_particle_1", Vector2(0, 300), [], [fire_trail], [kill_on_impact])
