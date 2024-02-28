@@ -62,7 +62,7 @@ def main():
     gamedata = GameData(
         renderer,
         0,
-        0.2,
+        1,
         Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
         screensize,
         Vector2(),

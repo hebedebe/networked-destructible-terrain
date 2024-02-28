@@ -32,7 +32,7 @@ class Player:
         if keys[pygame.K_w]:
             self.jump()
 
-        if pygame.mouse.get_pressed()[0] and not gamedata.debug_mode and self.primary_timer.ready:
+        if pygame.mouse.get_pressed()[0] and not gamedata.debug_mode and self.primary_timer.ready(gamedata):
             gamedata.projectiles.append(
                 projectiles.Projectile(
                     self.primary_projectile,
@@ -42,7 +42,7 @@ class Player:
                 )
             )
 
-        if pygame.mouse.get_pressed()[2] and not gamedata.debug_mode and self.secondary_timer.ready:
+        if pygame.mouse.get_pressed()[2] and not gamedata.debug_mode and self.secondary_timer.ready(gamedata):
             gamedata.projectiles.append(
                 projectiles.Projectile(
                     self.secondary_projectile,

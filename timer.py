@@ -6,10 +6,9 @@ class Timer:
         self._cooldown: float = _cooldown
         self._last_time = time.time()
 
-    @property
-    def ready(self):
+    def ready(self, gamedata):
         c_time = time.time()
-        if c_time - self._last_time > self._cooldown:
+        if c_time - self._last_time > self._cooldown/gamedata.timescale:
             self._last_time = c_time
             return True
         return False
