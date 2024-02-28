@@ -41,7 +41,7 @@ def main():
     start_daemon_thread(connection_listener, [socket_manager])
 
     while socket_manager.running:
-        command = input("> ").split()
+        command = input(">").split()
         match command[0]:
             case "sendall":
                 data = (''.join(command[1:])).encode()
