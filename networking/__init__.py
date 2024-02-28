@@ -4,7 +4,7 @@ from typing import Callable
 
 
 @dataclass
-class MessageData:
+class Packet:
     sender: str
     type: str
     args: list

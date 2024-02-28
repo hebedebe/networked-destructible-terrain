@@ -9,6 +9,7 @@ import tiles
 from constants import *
 from quadtree import Quad
 
+
 def noise_hole_terrain_generation(world, screensize, seed):
     print("Generating terrain...")
     world.tile_type = tiles.AIR
@@ -111,7 +112,6 @@ def explosion(gamedata, center, radius):
                 drag=0.3
             )
         )
-
 
 
 def fill_circle(world, center, tile_type, radius):

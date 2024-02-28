@@ -16,8 +16,8 @@ class Player:
         self.on_ground = False
         self.primary_projectile = projectiles.FIREBALL
         self.secondary_projectile = projectiles.BOULDER
-        self.primary_timer = timer.Timer(0.2)
-        self.secondary_timer = timer.Timer(0.2)
+        self.primary_timer = timer.Timer(0.5)
+        self.secondary_timer = timer.Timer(0.5)
 
     def update(self, gamedata):
         # Apply gravity
