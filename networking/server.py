@@ -1,5 +1,5 @@
 import socket
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import threading
 
 
@@ -8,6 +8,7 @@ class ConnectionManager:
     s: socket.socket
     IP: str
     PORT: int
+    clients: list = field(default_factory=list)
     running: bool = True
 
 
@@ -21,8 +22,17 @@ def connection_listener(socket_manager: ConnectionManager):
     print("Started client listener thread")
     while socket_manager.running:
         socket_manager.s.listen(5)
-        client = socket_manager.s.accept()
-        print(f"Connected to client {client}")
+        conn, addr = socket_manager.s.accept()
+        socket_manager.clients.append(conn)
+        print(f"Connected to client {conn}")
+
+
+def recv_thread(connection_manager: ConnectionManager):
+    print("Started recv thread")
+    while connection_manager.running:
+        for client in connection_manager.clients:
+            data = client.recv(1024).decode()
+            print(data)
 
 
 def main():
@@ -35,19 +45,24 @@ def main():
 
     socket_manager = ConnectionManager(s, IP, PORT)
 
-    s.bind((IP, PORT))
+    socket_manager.s.bind((IP, PORT))
     print(f"Socket bound to ({IP}, {PORT})")
 
     start_daemon_thread(connection_listener, [socket_manager])
+    start_daemon_thread(recv_thread, [socket_manager])
 
     while socket_manager.running:
-        command = input("> ").split()
+        inpt = input("\n> ")
+        command = inpt.split()
         match command[0]:
             case "sendall":
-                data = (''.join(command[1:])).encode()
-                socket_manager.s.sendall(data)
+                data = inpt[len(command[0])+1:].encode()
+                for client in socket_manager.clients:
+                    client.sendall(data)
                 print("Sent!")
-            case "exit":
+            case "clients":
+                print(socket_manager.clients)
+            case "stop":
                 socket_manager.running = False
 
 
