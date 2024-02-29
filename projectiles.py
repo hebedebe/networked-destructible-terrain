@@ -63,7 +63,7 @@ def kill_on_impact(gamedata, projectile):
 
 
 def explode_on_impact(gamedata, projectile):
-    command = f"world_utils networked_explosion {int(projectile.pos.x)} {int(projectile.pos.y)} {projectile.properties.explosion_radius}"
+    command = f"networking explosion {int(projectile.pos.x)} {int(projectile.pos.y)} {projectile.properties.explosion_radius}"
     gamedata.client.encode_and_send(command)
     # explosion(gamedata, projectile.pos, projectile.properties.explosion_radius)
 

@@ -3,13 +3,13 @@ import os
 import random
 import time
 import pickle
-from importlib import import_module
 
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
 
 import networking.client
+import networking
 import particles
 import sdl2_utils
 from constants import *
@@ -162,7 +162,7 @@ def main():
 
         # Process network events
         for data in gamedata.client.buffer:
-            process_network_command(gamedata, data)
+            networking.process_network_command(gamedata, data)
 
         merge_time = "N/A "
         if not DO_BACKGROUND_MERGE:
@@ -237,14 +237,6 @@ def main():
                                           f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()
 
-
-def process_network_command(gamedata, command):
-    command = command.split()
-    module = import_module(command[0])
-    func_name = command[1]
-    function = getattr(module, func_name)
-    args = command[2:]
-    function(gamedata, *args)
 
 
 if __name__ == '__main__':

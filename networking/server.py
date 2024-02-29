@@ -34,9 +34,8 @@ def recv_thread(connection_manager, client: socket.socket):
         try:
             data_raw = client.recv(1024)
             if data_raw:
-                data = data_raw.decode()
-                print(data)
-                send_to_all_clients(data.encode(), connection_manager)
+                # data = data_raw.decode()
+                send_to_all_clients(data_raw, connection_manager)
         except ConnectionResetError as e:
             print(f"Client connection lost {client}")
             print(e)
@@ -70,10 +69,12 @@ def main():
             case "clients":
                 print(socket_manager.clients)
             case "explode":
-                data = f"world_utils networked_explosion {command[1]} {command[2]} {command[3]}".encode()
+                data = f"networking explosion {command[1]} {command[2]} {command[3]}".encode()
                 send_to_all_clients(data, socket_manager)
             case "stop":
                 socket_manager.running = False
+            case _:
+                print("Command not recognised")
 
 
 def send_to_all_clients(data, socket_manager: ConnectionManager):

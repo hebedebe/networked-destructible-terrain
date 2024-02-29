@@ -57,7 +57,7 @@ class Client:
 
 
 if __name__ == "__main__":
-    client = Client("127.0.0.1", 5678)
+    client = Client("192.168.20.120", 5678)
     client.connect()
     client.init_recv()
     while True:

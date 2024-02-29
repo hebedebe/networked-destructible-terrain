@@ -83,11 +83,6 @@ def clear_small_quads(world: Quad, kill_depth):
     world.mergeInBackground()
 
 
-def networked_explosion(gamedata, x, y, radius):
-    args = (gamedata, Vector2(int(x), int(y)), int(radius))
-    explosion(*args)
-
-
 def explosion(gamedata, center, radius):
     _fill_circle(gamedata.world, center, tiles.AIR, radius)
     for i in range(60):
@@ -125,11 +120,6 @@ def fill_circle(world, center, tile_type, radius):
         fill_thread.start()
     else:
         _fill_circle(world, center, tile_type, radius)
-
-
-def networked_fill_circle(gamedata, x, y, tile_type, radius):
-    true_tile_type = tiles.SOLID[int(tile_type)]
-    _fill_circle(gamedata.world, Vector2(int(x), int(y)), true_tile_type, int(radius))
 
 
 def _fill_circle(world, center, tile_type, radius):
