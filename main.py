@@ -20,7 +20,7 @@ from world_utils import fill_circle, _fill_circle, replace_circle, _replace_circ
 
 
 class GameData:
-    def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets):
+    def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets, players):
         self.renderer: Renderer = renderer
         self.delta_time: float = delta_time
         self.timescale: float = timescale
@@ -30,6 +30,7 @@ class GameData:
         self.mouse_pos: tuple[int, int] = mouse_pos
         self.projectiles: list = []
         self.assets: Assets = assets
+        self.players = []
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
@@ -56,6 +57,8 @@ def main():
     MERGE_QUADS = pygame.event.custom_type()
     pygame.time.set_timer(MERGE_QUADS, MERGE_FREQUENCY)
 
+    player = Player(Vector2(100, 100), Vector2(5, 10))
+
     gamedata = GameData(
         renderer,
         0,
@@ -63,10 +66,9 @@ def main():
         Quad((0, 0), screensize.size, tiles.AIR, int(math.log(screensize.width, 2))),
         screensize,
         Vector2(),
-        Assets(renderer)
+        Assets(renderer),
+        [player]
     )
-
-    player = Player(Vector2(100, 100), Vector2(5, 10))
 
     # holes_terrain_generation(gamedata.world, screensize)
     # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
