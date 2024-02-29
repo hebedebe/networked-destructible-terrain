@@ -33,9 +33,11 @@ class Client:
             self.recv_and_print()
 
     def recv_and_print(self):
-        data = self.s.recv(1024).decode()
-        self._buffer.append(data)
-        print(data)
+        data_raw = self.s.recv(1024)
+        if data_raw:
+            data = data_raw.decode()
+            self._buffer.append(data)
+            print(data)
 
 
 if __name__ == "__main__":

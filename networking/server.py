@@ -25,13 +25,15 @@ def connection_listener(socket_manager: ConnectionManager):
         conn, addr = socket_manager.s.accept()
         socket_manager.clients.append(conn)
         print(f"Connected to client {conn}")
+        start_daemon_thread(recv_thread, [socket_manager, conn])
 
 
-def recv_thread(connection_manager: ConnectionManager):
-    print("Started recv thread")
+def recv_thread(connection_manager, client):
+    print(f"Started recv thread for client {client}")
     while connection_manager.running:
-        for client in connection_manager.clients:
-            data = client.recv(1024).decode()
+        data_raw = client.recv(1024)
+        if data_raw:
+            data = data_raw.decode()
             print(data)
             send_to_all_clients(data.encode(), connection_manager)
 
@@ -50,14 +52,13 @@ def main():
     print(f"Socket bound to ({IP}, {PORT})")
 
     start_daemon_thread(connection_listener, [socket_manager])
-    start_daemon_thread(recv_thread, [socket_manager])
 
     while socket_manager.running:
         inpt = input("\n> ")
         command = inpt.split()
         match command[0]:
             case "sendall":
-                data = inpt[len(command[0])+1:].encode()
+                data = inpt[len(command[0]) + 1:].encode()
                 send_to_all_clients(data, socket_manager)
                 print("Sent!")
             case "clients":
@@ -70,8 +71,12 @@ def main():
 
 
 def send_to_all_clients(data, socket_manager: ConnectionManager):
+    start_daemon_thread(_send_to_all_clients, [data, socket_manager])
+
+
+def _send_to_all_clients(data, socket_manager: ConnectionManager):
     for client in socket_manager.clients:
-        client.sendall(data)
+        client.send(data)
 
 
 if __name__ == "__main__":
