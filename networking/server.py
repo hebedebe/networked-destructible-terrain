@@ -28,14 +28,20 @@ def connection_listener(socket_manager: ConnectionManager):
         start_daemon_thread(recv_thread, [socket_manager, conn])
 
 
-def recv_thread(connection_manager, client):
+def recv_thread(connection_manager, client: socket.socket):
     print(f"Started recv thread for client {client}")
     while connection_manager.running:
-        data_raw = client.recv(1024)
-        if data_raw:
-            data = data_raw.decode()
-            print(data)
-            send_to_all_clients(data.encode(), connection_manager)
+        try:
+            data_raw = client.recv(1024)
+            if data_raw:
+                data = data_raw.decode()
+                print(data)
+                send_to_all_clients(data.encode(), connection_manager)
+        except ConnectionResetError as e:
+            print(f"Client connection lost {client}")
+            print(e)
+            connection_manager.clients.remove(client)
+            break
 
 
 def main():
@@ -76,7 +82,12 @@ def send_to_all_clients(data, socket_manager: ConnectionManager):
 
 def _send_to_all_clients(data, socket_manager: ConnectionManager):
     for client in socket_manager.clients:
-        client.send(data)
+        try:
+            client.send(data)
+        except ConnectionResetError as e:
+            print("Attempted to send data to an unconnected client. Removing from client list.")
+            print(e)
+            socket_manager.clients.remove(client)
 
 
 if __name__ == "__main__":
