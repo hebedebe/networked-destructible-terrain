@@ -1,4 +1,5 @@
 import socket
+import sys
 import threading
 
 
@@ -16,12 +17,22 @@ class Client:
         return buffer
 
     def connect(self):
-        self.s.connect((self.IP, self.PORT))
-        print("Connected!")
-        # self.s.send(b"Connected!")
+        try:
+            print("Connecting...")
+            self.s.connect((self.IP, self.PORT))
+            print("Connected!")
+        except ConnectionRefusedError as e:
+            print("Connection failed.")
+            print(e)
+            sys.exit()
 
     def encode_and_send(self, data):
-        self.s.send(str(data).encode())
+        try:
+            self.s.send(str(data).encode())
+        except ConnectionResetError as e:
+            print("Attempted to send data while connection was closed.")
+            print(e)
+            sys.exit()
 
     def init_recv(self):
         thread = threading.Thread(target=self.recv_thread)
@@ -30,7 +41,12 @@ class Client:
 
     def recv_thread(self):
         while True:
-            self.recv_and_print()
+            try:
+                self.recv_and_print()
+            except ConnectionResetError as e:
+                print("Connection closed.")
+                print(e)
+                sys.exit()
 
     def recv_and_print(self):
         data_raw = self.s.recv(1024)
