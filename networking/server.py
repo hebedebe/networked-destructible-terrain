@@ -33,6 +33,7 @@ def recv_thread(connection_manager: ConnectionManager):
         for client in connection_manager.clients:
             data = client.recv(1024).decode()
             print(data)
+            send_to_all_clients(data.encode(), connection_manager)
 
 
 def main():
@@ -57,13 +58,20 @@ def main():
         match command[0]:
             case "sendall":
                 data = inpt[len(command[0])+1:].encode()
-                for client in socket_manager.clients:
-                    client.sendall(data)
+                send_to_all_clients(data, socket_manager)
                 print("Sent!")
             case "clients":
                 print(socket_manager.clients)
+            case "explode":
+                data = f"world_utils networked_explosion {command[1]} {command[2]} {command[3]}".encode()
+                send_to_all_clients(data, socket_manager)
             case "stop":
                 socket_manager.running = False
+
+
+def send_to_all_clients(data, socket_manager: ConnectionManager):
+    for client in socket_manager.clients:
+        client.sendall(data)
 
 
 if __name__ == "__main__":

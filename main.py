@@ -3,11 +3,13 @@ import os
 import random
 import time
 import pickle
+from importlib import import_module
 
 from pygame import Vector2
 import pygame
 from pygame._sdl2 import Window, Renderer, Texture
 
+import networking.client
 import particles
 import sdl2_utils
 from constants import *
@@ -35,6 +37,10 @@ class GameData:
         self.debug_mode = False
         self.visualise_quads = False
         self.particle_system: particles.ParticleSystem = particles.ParticleSystem()
+        if NETWORKED:
+            self.client = networking.client.Client("127.0.0.1", 5678)
+            self.client.connect()
+            self.client.init_recv()
 
 
 def main():
@@ -154,6 +160,10 @@ def main():
             if pygame.mouse.get_pressed()[2]:
                 fill_circle(gamedata.world, gamedata.mouse_pos, tiles.AIR, 20)
 
+        # Process network events
+        for data in gamedata.client.buffer:
+            process_network_command(gamedata, data)
+
         merge_time = "N/A "
         if not DO_BACKGROUND_MERGE:
             start_merge_time = time.time_ns()
@@ -226,6 +236,15 @@ def main():
                                           f" | merge time: {round(merge_time, 2)}ms"
                                           f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()
+
+
+def process_network_command(gamedata, command):
+    command = command.split()
+    module = import_module(command[0])
+    func_name = command[1]
+    function = getattr(module, func_name)
+    args = command[2:]
+    function(gamedata, *args)
 
 
 if __name__ == '__main__':
