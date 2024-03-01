@@ -12,6 +12,7 @@ class ConnectionManager:
     clients: list = field(default_factory=list)
     running: bool = True
     echo: bool = False
+    get_input: bool = False
 
 
 def start_daemon_thread(func, args):
@@ -54,15 +55,16 @@ def recv_thread(connection_manager, client: socket.socket):
             break
 
 
-def main():
+def main(get_input=False):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     IP, PORT = "0.0.0.0", 5678
 
-    if input("Use default connection settings? [Y/n]\n>").lower() != "y":
-        IP = input("IP: ")
-        PORT = int(input("PORT: "))
+    # if input("Use default connection settings? [Y/n]\n>").lower() != "y":
+    #     IP = input("IP: ")
+    #     PORT = int(input("PORT: "))
 
     socket_manager = ConnectionManager(s, IP, PORT)
+    socket_manager.get_input = get_input
 
     socket_manager.s.bind((IP, PORT))
     print(f"Socket bound to ({IP}, {PORT})")
@@ -70,31 +72,32 @@ def main():
     start_daemon_thread(connection_listener, [socket_manager])
 
     while socket_manager.running:
-        inpt = input("\n> ")
-        command = inpt.split()
-        match command[0]:
-            case "sendall":
-                data = inpt[len(command[0]) + 1:].encode()
-                send_to_all_clients(data, socket_manager)
-                print("Sent!")
-            case "netcmd":
-                data = ("networking " + inpt[len(command[0]) + 1:]).encode()
-                send_to_all_clients(data, socket_manager)
-                print("Sent!")
-            case "send":
-                data = (inpt[len(command[0]) + len(command[1]) + 1:]).encode()
-                client = int(command[1])
-                socket_manager.clients[client].send(data)
-                print("Sent!")
-            case "clients":
-                print(socket_manager.clients)
-            case "explode":
-                data = f"networking explosion {command[1]} {command[2]} {command[3]}".encode()
-                send_to_all_clients(data, socket_manager)
-            case "stop":
-                socket_manager.running = False
-            case _:
-                print("Command not recognised")
+        if socket_manager.get_input:
+            inpt = input("\n> ")
+            command = inpt.split()
+            match command[0]:
+                case "sendall":
+                    data = inpt[len(command[0]) + 1:].encode()
+                    send_to_all_clients(data, socket_manager)
+                    print("Sent!")
+                case "netcmd":
+                    data = ("networking " + inpt[len(command[0]) + 1:]).encode()
+                    send_to_all_clients(data, socket_manager)
+                    print("Sent!")
+                case "send":
+                    data = (inpt[len(command[0]) + len(command[1]) + 1:]).encode()
+                    client = int(command[1])
+                    socket_manager.clients[client].send(data)
+                    print("Sent!")
+                case "clients":
+                    print(socket_manager.clients)
+                case "explode":
+                    data = f"networking explosion {command[1]} {command[2]} {command[3]}".encode()
+                    send_to_all_clients(data, socket_manager)
+                case "stop":
+                    socket_manager.running = False
+                case _:
+                    print("Command not recognised")
 
 
 def send_to_all_clients(data, socket_manager: ConnectionManager):
@@ -112,4 +115,4 @@ def _send_to_all_clients(data, socket_manager: ConnectionManager):
 
 
 if __name__ == "__main__":
-    main()
+    main(True)

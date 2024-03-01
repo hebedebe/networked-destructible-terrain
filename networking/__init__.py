@@ -11,7 +11,6 @@ def process_network_command(gamedata, command):
     func_name = command[1]
     function = getattr(module, func_name)
     args = command[2:]
-    print(args)
     function(gamedata, *args)
 
 

@@ -1,6 +1,9 @@
 import socket
 import sys
 import threading
+from multiprocessing import Process
+
+import networking.server
 
 
 class Client:
@@ -26,7 +29,11 @@ class Client:
         except ConnectionRefusedError as e:
             print("Connection failed.")
             print(e)
-            sys.exit()
+            print("Starting server process and reconnecting...")
+            server_process = Process(target=networking.server.main)
+            server_process.start()
+            self.connect()
+            # sys.exit()
 
     def encode_and_send(self, data):
         try:
