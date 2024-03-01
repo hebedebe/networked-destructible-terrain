@@ -1,6 +1,7 @@
 import socket
 from dataclasses import dataclass, field
 import threading
+import builtins
 
 
 @dataclass
@@ -10,6 +11,7 @@ class ConnectionManager:
     PORT: int
     clients: list = field(default_factory=list)
     running: bool = True
+    echo: bool = False
 
 
 def start_daemon_thread(func, args):
@@ -34,8 +36,17 @@ def recv_thread(connection_manager, client: socket.socket):
         try:
             data_raw = client.recv(1024)
             if data_raw:
-                # data = data_raw.decode()
-                send_to_all_clients(data_raw, connection_manager)
+                data = data_raw.decode()
+                data_split = data.split()
+                if data_split[0] == "svar":
+                    var = data_split[1]
+                    val = data_split[2]
+                    val_mod = data_split[3]
+                    connection_manager.__dict__[var] = getattr(builtins, val_mod)(val)
+                    print(f"Set server var {var} to {val} using {val_mod}")
+                    continue
+                if connection_manager.echo:
+                    send_to_all_clients(data_raw, connection_manager)
         except ConnectionResetError as e:
             print(f"Client connection lost {client}")
             print(e)
@@ -65,6 +76,15 @@ def main():
             case "sendall":
                 data = inpt[len(command[0]) + 1:].encode()
                 send_to_all_clients(data, socket_manager)
+                print("Sent!")
+            case "netcmd":
+                data = ("networking" + inpt[len(command[0]) + 1:]).encode()
+                send_to_all_clients(data, socket_manager)
+                print("Sent!")
+            case "send":
+                data = (inpt[len(command[0]) + len(command[1]) + 1:]).encode()
+                client = int(command[1])
+                socket_manager.clients[client].send(data)
                 print("Sent!")
             case "clients":
                 print(socket_manager.clients)

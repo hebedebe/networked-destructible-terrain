@@ -23,6 +23,7 @@ def noise_hole_terrain_generation(world, screensize, seed):
     max_hole_size = 30
     holes = []
 
+    random.seed(seed)
     for i in tqdm(range(10)):
         pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
         size = random.randint(min_hole_size, max_hole_size)

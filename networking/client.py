@@ -21,6 +21,8 @@ class Client:
             print("Connecting...")
             self.s.connect((self.IP, self.PORT))
             print("Connected!")
+            self.encode_and_send("svar echo True bool")
+            print("Enabled server echo")
         except ConnectionRefusedError as e:
             print("Connection failed.")
             print(e)
