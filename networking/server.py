@@ -78,7 +78,7 @@ def main():
                 send_to_all_clients(data, socket_manager)
                 print("Sent!")
             case "netcmd":
-                data = ("networking" + inpt[len(command[0]) + 1:]).encode()
+                data = ("networking " + inpt[len(command[0]) + 1:]).encode()
                 send_to_all_clients(data, socket_manager)
                 print("Sent!")
             case "send":
