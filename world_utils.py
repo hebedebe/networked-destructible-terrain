@@ -85,6 +85,7 @@ def clear_small_quads(world: Quad, kill_depth):
 
 
 def explosion(gamedata, center, radius):
+    center = Vector2(center)
     _fill_circle(gamedata.world, center, tiles.AIR, radius)
     for i in range(60):
         vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))

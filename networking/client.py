@@ -3,7 +3,7 @@ import sys
 import threading
 from multiprocessing import Process
 
-import networking.server
+import networking.server as server
 
 
 class Client:
@@ -26,11 +26,11 @@ class Client:
             print("Connected!")
             self.encode_and_send("svar echo True bool")
             print("Enabled server echo")
-        except ConnectionRefusedError as e:
+        except ConnectionRefusedError or TimeoutError as e:
             print("Connection failed.")
             print(e)
             print("Starting server process and reconnecting...")
-            server_process = Process(target=networking.server.main)
+            server_process = Process(target=server.main)
             server_process.start()
             self.connect()
             # sys.exit()
@@ -51,18 +51,17 @@ class Client:
     def recv_thread(self):
         while True:
             try:
-                self.recv_and_print()
+                self.buffer_recv()
             except ConnectionResetError as e:
                 print("Connection closed.")
                 print(e)
                 sys.exit()
 
-    def recv_and_print(self):
+    def buffer_recv(self):
         data_raw = self.s.recv(1024)
         if data_raw:
             data = data_raw.decode()
             self._buffer.append(data)
-            print(data)
 
 
 if __name__ == "__main__":
