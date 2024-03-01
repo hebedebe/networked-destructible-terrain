@@ -107,7 +107,8 @@ def main():
                         )
                         print(f"Spawned physics object of size {size} at {pos}")
                     if event.key == pygame.K_F3:
-                        noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
+                        gamedata.client.encode_and_send(f"networking generate_terrain {random.randint(0, 1000)}")
+                        # noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
                     if event.key == pygame.K_F4:
                         gamedata.world.children = None
                         gamedata.world.tile_type = tiles.AIR

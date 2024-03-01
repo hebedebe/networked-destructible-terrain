@@ -2,6 +2,7 @@ import socket
 from dataclasses import dataclass, field
 import threading
 import builtins
+import random
 
 
 @dataclass
@@ -74,6 +75,7 @@ def main(get_input=False):
     while socket_manager.running:
         if socket_manager.get_input:
             inpt = input("\n> ")
+            inpt = inpt.replace("RAND", str(random.randint(0, 1000)))
             command = inpt.split()
             match command[0]:
                 case "sendall":
@@ -84,6 +86,12 @@ def main(get_input=False):
                     data = ("networking " + inpt[len(command[0]) + 1:]).encode()
                     send_to_all_clients(data, socket_manager)
                     print("Sent!")
+                case "svar":
+                    var = command[1]
+                    val = command[2]
+                    val_mod = command[3]
+                    socket_manager.__dict__[var] = getattr(builtins, val_mod)(val)
+                    print(f"Set server var {var} to {val} using {val_mod}")
                 case "send":
                     data = (inpt[len(command[0]) + len(command[1]) + 1:]).encode()
                     client = int(command[1])
