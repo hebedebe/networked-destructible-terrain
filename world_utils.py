@@ -87,31 +87,33 @@ def clear_small_quads(world: Quad, kill_depth):
 def explosion(gamedata, center, radius):
     center = Vector2(center)
     _fill_circle(gamedata.world, center, tiles.AIR, radius)
-    for i in range(60):
+    for i in range(120):
         vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
         if vel != Vector2():
-            vel = vel.normalize() * random.randint(50, 200)
+            vel = vel.normalize() * random.randint(0, 150)
         gamedata.particle_system.particles.add(
             particles.Particle(
                 gamedata.assets.get("flame_particle_" + str(random.randint(1, 3))),
                 center,
                 vel,
                 scale_per_second=Vector2(-3, -3),
-                drag=0.2
+                drag=0.2,
+                acceleration=Vector2(0, 100)
             )
         )
 
-    for i in range(60):
+    for i in range(120):
         vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
         if vel != Vector2():
-            vel = vel.normalize() * random.randint(0, 100)
+            vel = vel.normalize() * random.randint(0, 70)
         gamedata.particle_system.particles.add(
             particles.Particle(
                 gamedata.assets.get("smoke_particle_" + str(random.randint(1, 3))),
                 center,
                 vel,
                 scale_per_second=Vector2(-1, -1),
-                drag=0.3
+                drag=0.3,
+                acceleration=Vector2(0, 100)
             )
         )
 
