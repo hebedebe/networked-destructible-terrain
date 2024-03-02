@@ -14,6 +14,7 @@ class Client:
         self.s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._buffer = []
         self.id = 0
+        self.recv_amount = 128  # 128 bytes = 128 characters
 
     @property
     def buffer(self):
@@ -39,7 +40,9 @@ class Client:
 
     def encode_and_send(self, data):
         try:
-            self.s.send(str(data).encode())
+            data = data + (" " * (self.recv_amount - len(data)))  # make sure the data fills the buffer (prevents errors when multiple packets are sent too quickly)
+            encoded_data = str(data).encode()
+            self.s.send(encoded_data)
         except ConnectionResetError as e:
             print("Attempted to send data while connection was closed.")
             print(e)
@@ -60,7 +63,7 @@ class Client:
                 sys.exit()
 
     def buffer_recv(self):
-        data_raw = self.s.recv(1024)
+        data_raw = self.s.recv(self.recv_amount)
         if data_raw:
             data = data_raw.decode()
             data_split = data.split()
