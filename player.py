@@ -1,3 +1,5 @@
+import random
+
 from pygame import Vector2
 import pygame
 import pygame._sdl2 as sdl2
@@ -33,24 +35,20 @@ class Player:
             self.jump()
 
         if pygame.mouse.get_pressed()[0] and not gamedata.debug_mode and self.primary_timer.ready(gamedata):
-            gamedata.projectiles.append(
-                projectiles.Projectile(
-                    self.primary_projectile,
-                    self.center + self.mouse_direction(gamedata) * 4,
-                    self.mouse_direction(gamedata),
-                    gamedata
-                )
-            )
+            projectile_id = random.randint(-1000000, 1000000)
+            projectile_type_index = projectiles.projectile_types.index(self.primary_projectile)
+            projectile_x, projectile_y = self.center + self.mouse_direction(gamedata) * 4
+            projectile_direction_x, projectile_direction_y = self.mouse_direction(gamedata)
+            spawn_projectile_command = f"networking spawn_projectile {gamedata.client.id} {projectile_id} {projectile_type_index} {projectile_x} {projectile_y} {projectile_direction_x} {projectile_direction_y}"
+            gamedata.client.encode_and_send(spawn_projectile_command)
 
         if pygame.mouse.get_pressed()[2] and not gamedata.debug_mode and self.secondary_timer.ready(gamedata):
-            gamedata.projectiles.append(
-                projectiles.Projectile(
-                    self.secondary_projectile,
-                    self.center + self.mouse_direction(gamedata) * 4,
-                    self.mouse_direction(gamedata),
-                    gamedata
-                )
-            )
+            projectile_id = random.randint(-1000000, 1000000)
+            projectile_type_index = projectiles.projectile_types.index(self.secondary_projectile)
+            projectile_x, projectile_y = self.center + self.mouse_direction(gamedata) * 4
+            projectile_direction_x, projectile_direction_y = self.mouse_direction(gamedata)
+            spawn_projectile_command = f"networking spawn_projectile {gamedata.client.id} {projectile_id} {projectile_type_index} {projectile_x} {projectile_y} {projectile_direction_x} {projectile_direction_y}"
+            gamedata.client.encode_and_send(spawn_projectile_command)
 
         # Collision detection with quads
         self.handle_collision(gamedata)
@@ -86,7 +84,7 @@ class Player:
                     elif dx < 0:
                         self.position.x = quad.rect.left - self.size.x
                     self.velocity.x = 0
-                else:
+                elif abs(dy) > abs(dx):
                     if dy > 0:
                         self.position.y = quad.rect.bottom
                     elif dy < 0:

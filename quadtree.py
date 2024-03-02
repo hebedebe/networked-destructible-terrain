@@ -122,6 +122,8 @@ class Quad:
         thread.start()
 
     def setDirty(self, do_parent=True, do_children=True) -> NoReturn:
+        # if self.dirty:
+        #     return
         self.dirty = True
         self.quad_cache_dirty = True
         self.quad_cache = {}

@@ -2,6 +2,7 @@ import socket
 import sys
 import threading
 from multiprocessing import Process
+import builtins
 
 import networking.server as server
 
@@ -12,6 +13,7 @@ class Client:
         self.PORT = port
         self.s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self._buffer = []
+        self.id = 0
 
     @property
     def buffer(self):
@@ -21,7 +23,7 @@ class Client:
 
     def connect(self):
         try:
-            print("Connecting...")
+            print(f"Connecting to server... ({self.IP}:{self.PORT})")
             self.s.connect((self.IP, self.PORT))
             print("Connected!")
             self.encode_and_send("svar echo True bool")
@@ -61,6 +63,14 @@ class Client:
         data_raw = self.s.recv(1024)
         if data_raw:
             data = data_raw.decode()
+            data_split = data.split()
+            if data_split[0] == "cvar":
+                var = data_split[1]
+                val = data_split[2]
+                val_mod = data_split[3]
+                self.__dict__[var] = getattr(builtins, val_mod)(val)
+                print(f"Set client var {var} to {val} using {val_mod}")
+                return
             self._buffer.append(data)
 
 

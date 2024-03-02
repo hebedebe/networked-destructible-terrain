@@ -31,6 +31,7 @@ class GameData:
         self.screensize: pygame.Rect = screensize
         self.mouse_pos: tuple[int, int] = mouse_pos
         self.projectiles: list = []
+        self.projectile_ids: dict = {}
         self.assets: Assets = assets
         self.players = []
         self.physics_objects: list = []

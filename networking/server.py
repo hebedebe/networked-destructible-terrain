@@ -14,6 +14,7 @@ class ConnectionManager:
     running: bool = True
     echo: bool = False
     get_input: bool = False
+    current_client_id: int = 0
 
 
 def start_daemon_thread(func, args):
@@ -25,10 +26,13 @@ def start_daemon_thread(func, args):
 def connection_listener(socket_manager: ConnectionManager):
     print("Started client listener thread")
     while socket_manager.running:
+        print("Listening...")
         socket_manager.s.listen(5)
         conn, addr = socket_manager.s.accept()
         socket_manager.clients.append(conn)
         print(f"Connected to client {conn}")
+        conn.send(f"cvar id {socket_manager.current_client_id} int".encode())
+        socket_manager.current_client_id += 1
         start_daemon_thread(recv_thread, [socket_manager, conn])
 
 
@@ -75,7 +79,10 @@ def main(get_input=False):
     while socket_manager.running:
         if socket_manager.get_input:
             inpt = input("\n> ")
-            inpt = inpt.replace("RAND", str(random.randint(0, 1000)))
+            n_inpt = inpt.replace("RAND", str(random.randint(0, 1000)))
+            if n_inpt != inpt:
+                print("replaced RAND with random number.")
+                inpt = n_inpt
             command = inpt.split()
             match command[0]:
                 case "sendall":
