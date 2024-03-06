@@ -61,7 +61,7 @@ def noise_terrain_generation(world, screensize, seed):
                 world.insert((x, y), tiles.STONE)
             elif noise_val > -0.1:
                 world.insert((x, y), tiles.DIRT)
-    world.tryMergeChildren()
+    world.fastMergeChildren()
 
 
 def holes_terrain_generation(world: Quad, screensize):
@@ -90,7 +90,7 @@ def clear_small_quads(world: Quad, kill_depth):
             quad.tile_type = None
             quad.children = None
     world.setDirty()
-    world.mergeInBackground()
+    world.fastMergeChildren()
 
 
 def explosion(gamedata, center, radius):
@@ -151,7 +151,6 @@ def replace_circle(world, center, tile_type, replace_type, radius):
     else:
         _replace_circle(world, center, tile_type, replace_type, radius)
 
-
 def _replace_circle(world, center, tile_type, replace_type, radius):
     for x in range(center[0] - radius, center[0] + radius + 1):
         for y in range(center[1] - radius, center[1] + radius + 1):
@@ -168,4 +167,4 @@ def perlin_replace(world, screensize, seed, tile_type, replaced_tile_type, thres
             noise_val = noise.snoise2(x * frequency + seed, y * frequency + seed)
             if noise_val > threshold:
                 world.insert((x, y), tile_type)
-    world.tryMergeChildren()
+    world.fastMergeChildren()

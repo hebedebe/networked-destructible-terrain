@@ -5,11 +5,10 @@ RENDER_FILTER = '0'  # 0 is none/point, 1 is bilinear and 2 is anisotropic. Need
 
 CLEAR_COLOUR = (0, 0, 0, 255)
 
-FPS = 1440
+FPS = 144
 FREQUENCY = [0.01, 0.01]
 
 MERGE_FREQUENCY = 50
-DO_BACKGROUND_MERGE = False
 DO_THREADED_INSERT = False
 
 TRAILING_PARTICLES = True

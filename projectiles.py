@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import random
 from typing import Callable
 
+import networking
 import particles
 import tiles
 from world_utils import explosion
@@ -61,6 +62,7 @@ class Projectile:
 
 def kill_on_impact(gamedata, projectile):
     projectile_client_id = gamedata.projectile_ids[projectile]
+    networking.kill_projectile(gamedata, projectile.id)
     if projectile_client_id != gamedata.client.id:
         return
     command = f"networking kill_projectile {projectile.id}"
