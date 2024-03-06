@@ -2,8 +2,6 @@ import time
 import numpy as np
 import pygame
 from pygame import Vector2
-from pygame._sdl2 import Texture
-import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import NoReturn
 
@@ -92,38 +90,12 @@ class Quad:
             self.setTileType(self.children[0].tile_type)
             self.children = None
 
-    def tryMergeChildren(self) -> NoReturn:
-        if not self.children:
-            return
-
-        # Recursively try to merge children first
-        for child in self.children:
-            child.tryMergeChildren()
-
-        try:
-            # Check if all children have the same tile type
-            if (all(child.tile_type == self.children[0].tile_type for child in self.children) and
-                    self.children[0].tile_type is not None):
-                # Merge children into one node and remove them
-                self.tile_type = self.children[0].tile_type
-                self.children = None
-        except TypeError as e:
-            print("An error occurred in tryMergeChildren. This was likely due to a thread conflict")
-            print(e)
-
     def fastMergeInBackground(self) -> NoReturn:
         # Perform merging in the background to avoid blocking the main thread
         with ThreadPoolExecutor() as executor:
-            executor.submit(self.tryMergeChildren)
-
-    def mergeInBackground(self) -> NoReturn:
-        # Perform merging in the background to avoid blocking the main thread
-        thread = threading.Thread(target=self.tryMergeChildren)
-        thread.start()
+            executor.submit(self.fastMergeChildren)
 
     def setDirty(self, do_parent=True, do_children=True) -> NoReturn:
-        # if self.dirty:
-        #     return
         self.dirty = True
         self.quad_cache_dirty = True
         self.quad_cache = {}

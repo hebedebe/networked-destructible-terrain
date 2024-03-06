@@ -61,9 +61,6 @@ def main():
 
     clock = pygame.time.Clock()
 
-    MERGE_QUADS = pygame.event.custom_type()
-    pygame.time.set_timer(MERGE_QUADS, MERGE_FREQUENCY)
-
     player = Player(Vector2(100, 100), Vector2(5, 10))
 
     gamedata = GameData(
@@ -89,61 +86,59 @@ def main():
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == MERGE_QUADS:
-                if DO_BACKGROUND_MERGE:
-                    gamedata.world.mergeInBackground()
             if event.type == pygame.KEYDOWN:
                 if gamedata.debug_mode:
-                    if event.key == pygame.K_F1:
-                        player = Player(gamedata.mouse_pos, Vector2(5, 10))
-                        print(f"Respawned player at {gamedata.mouse_pos}")
-                    if event.key == pygame.K_F2:
-                        size = [10, 10]
-                        pos = gamedata.mouse_pos
-                        gamedata.physics_objects.append(
-                            physics.RigidBody(
-                                pos,
-                                size
+                    match event.key:
+                        case pygame.K_F1:
+                            player = Player(gamedata.mouse_pos, Vector2(5, 10))
+                            print(f"Respawned player at {gamedata.mouse_pos}")
+                        case pygame.K_F2:
+                            size = [10, 10]
+                            pos = gamedata.mouse_pos
+                            gamedata.physics_objects.append(
+                                physics.RigidBody(
+                                    pos,
+                                    size
+                                )
                             )
-                        )
-                        print(f"Spawned physics object of size {size} at {pos}")
-                    if event.key == pygame.K_F3:
-                        gamedata.client.encode_and_send(f"networking generate_terrain {random.randint(0, 1000)}")
-                        # noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
-                    if event.key == pygame.K_F4:
-                        gamedata.world.children = None
-                        gamedata.world.tile_type = tiles.AIR
-                        gamedata.world.setDirty()
-                        print("Cleared world")
-                    if event.key == pygame.K_F5:
-                        print("Reloading assets")
-                        gamedata.assets = Assets(renderer)
-                    if event.key == pygame.K_F6:
-                        print("Finding highest quad depth")
-                        highest_depth = 0
-                        for quad in gamedata.quads:
-                            if quad.depth > highest_depth:
-                                highest_depth = quad.depth
-                        clear_small_quads(gamedata.world, highest_depth)
-                        print(f"Cleared quads of depth {highest_depth}")
-                    if event.key == pygame.K_F7:
-                        gamedata.visualise_quads = not gamedata.visualise_quads
-                        print(f"Toggled visualise quads to {gamedata.visualise_quads}")
-                    if event.key == pygame.K_F8:
-                        gamedata.particle_system.particles.add(
-                            particles.Particle(
-                                gamedata.assets.get("particle"),
-                                gamedata.mouse_pos,
-                                scale_per_second=Vector2(-0.5, -0.5),
-                                rotation_per_second=90
+                            print(f"Spawned physics object of size {size} at {pos}")
+                        case pygame.K_F3:
+                            gamedata.client.encode_and_send(f"networking generate_terrain {random.randint(0, 1000)}")
+                            # noise_hole_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
+                        case pygame.K_F4:
+                            gamedata.world.children = None
+                            gamedata.world.tile_type = tiles.AIR
+                            gamedata.world.setDirty()
+                            print("Cleared world")
+                        case pygame.K_F5:
+                            print("Reloading assets")
+                            gamedata.assets = Assets(renderer)
+                        case pygame.K_F6:
+                            print("Finding highest quad depth")
+                            highest_depth = 0
+                            for quad in gamedata.quads:
+                                if quad.depth > highest_depth:
+                                    highest_depth = quad.depth
+                            clear_small_quads(gamedata.world, highest_depth)
+                            print(f"Cleared quads of depth {highest_depth}")
+                        case pygame.K_F7:
+                            gamedata.visualise_quads = not gamedata.visualise_quads
+                            print(f"Toggled visualise quads to {gamedata.visualise_quads}")
+                        case pygame.K_F8:
+                            gamedata.particle_system.particles.add(
+                                particles.Particle(
+                                    gamedata.assets.get("particle"),
+                                    gamedata.mouse_pos,
+                                    scale_per_second=Vector2(-0.5, -0.5),
+                                    rotation_per_second=90
+                                )
                             )
-                        )
-                        print(f"Spawned particle at {gamedata.mouse_pos}")
-                    if event.key == pygame.K_F9:
-                        print("Pickling world...")
-                        with open("world.pickle", "wb") as file:
-                            pickle.dump(gamedata.world, file)
-                        print("Pickled world to 'world.pickle'")
+                            print(f"Spawned particle at {gamedata.mouse_pos}")
+                        case pygame.K_F9:
+                            print("Pickling world...")
+                            with open("world.pickle", "wb") as file:
+                                pickle.dump(gamedata.world, file)
+                            print("Pickled world to 'world.pickle'")
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")
@@ -166,12 +161,10 @@ def main():
         for data in gamedata.client.buffer:
             networking.process_network_command(gamedata, data)
 
-        merge_time = "N/A "
-        if not DO_BACKGROUND_MERGE:
-            start_merge_time = time.time_ns()
-            gamedata.world.fastMergeChildren()
-            end_merge_time = time.time_ns()
-            merge_time = (end_merge_time - start_merge_time) / 1000000
+        start_merge_time = time.time_ns()
+        gamedata.world.fastMergeChildren()
+        end_merge_time = time.time_ns()
+        merge_time = (end_merge_time - start_merge_time) / 1000000
 
         # Clear the screen/buffer
         renderer.draw_color = CLEAR_COLOUR
