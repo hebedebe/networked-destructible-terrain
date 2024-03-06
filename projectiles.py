@@ -67,7 +67,7 @@ def kill_on_impact(gamedata, projectile):
         return
     command = f"networking kill_projectile {projectile.id}"
     gamedata.client.encode_and_send(command)
-    projectile.kill = True
+    # projectile.kill = True
 
 
 def explode_on_impact(gamedata, projectile):
