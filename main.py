@@ -61,9 +61,6 @@ def main():
 
     clock = pygame.time.Clock()
 
-    MERGE_QUADS = pygame.event.custom_type()
-    pygame.time.set_timer(MERGE_QUADS, MERGE_FREQUENCY)
-
     player = Player(Vector2(100, 100), Vector2(5, 10))
 
     gamedata = GameData(
@@ -89,9 +86,6 @@ def main():
         for event in events:
             if event.type == pygame.QUIT:
                 running = False
-            if event.type == MERGE_QUADS:
-                if DO_BACKGROUND_MERGE:
-                    gamedata.world.mergeInBackground()
             if event.type == pygame.KEYDOWN:
                 if gamedata.debug_mode:
                     match event.key:
@@ -141,10 +135,7 @@ def main():
                             )
                             print(f"Spawned particle at {gamedata.mouse_pos}")
                         case pygame.K_F9:
-                            print("Pickling world...")
-                            with open("world.pickle", "wb") as file:
-                                pickle.dump(gamedata.world, file)
-                            print("Pickled world to 'world.pickle'")
+                            save_world(gamedata.world)
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")
