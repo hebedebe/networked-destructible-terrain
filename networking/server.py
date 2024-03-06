@@ -34,6 +34,7 @@ def connection_listener(socket_manager: ConnectionManager):
         conn.send(f"cvar id {socket_manager.current_client_id} int".encode())
         socket_manager.current_client_id += 1
         start_daemon_thread(recv_thread, [socket_manager, conn])
+        send_to_all_clients(f"networking generate_terrain {random.randint(0, 1000)}".encode(), socket_manager)
 
 
 def recv_thread(connection_manager, client: socket.socket):
@@ -52,6 +53,7 @@ def recv_thread(connection_manager, client: socket.socket):
                     print(f"Set server var {var} to {val} using {val_mod}")
                     continue
                 if connection_manager.echo:
+                    # print(f"echoed {data_raw}")
                     send_to_all_clients(data_raw, connection_manager)
         except ConnectionResetError as e:
             print(f"Client connection lost {client}")
@@ -130,4 +132,4 @@ def _send_to_all_clients(data, socket_manager: ConnectionManager):
 
 
 if __name__ == "__main__":
-    main(True)
+    main(get_input=True)

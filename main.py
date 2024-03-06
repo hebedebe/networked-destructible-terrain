@@ -18,30 +18,30 @@ import tiles
 from assetloader import Assets
 import physics
 from player import Player
-from world_utils import fill_circle, _fill_circle, replace_circle, _replace_circle, perlin_replace, holes_terrain_generation, noise_terrain_generation, noise_hole_terrain_generation, clear_small_quads
+from world_utils import fill_circle, clear_small_quads, save_world
 
 
 class GameData:
     def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets, players):
         self.renderer: Renderer = renderer
         self.delta_time: float = delta_time
-        self.timescale: float = timescale
+        self.time_scale: float = timescale
         self.world: Quad = world
         self.quads: list[Quad] = []
-        self.screensize: pygame.Rect = screensize
+        self.screen_size: pygame.Rect = screensize
         self.mouse_pos: tuple[int, int] = mouse_pos
         self.projectiles: list = []
         self.projectile_ids: dict = {}
         self.assets: Assets = assets
-        self.players = []
         self.physics_objects: list = []
+        self.players = players
         self.debug_mode = False
         self.visualise_quads = False
         self.particle_system: particles.ParticleSystem = particles.ParticleSystem()
-        if NETWORKED:
-            self.client = networking.client.Client("127.0.0.1", 5678)
-            self.client.connect()
-            self.client.init_recv()
+        self.client = networking.client.Client("127.0.0.1", 5678)
+
+        self.client.connect()
+        self.client.init_recv()
 
 
 def main():
@@ -140,10 +140,7 @@ def main():
                         )
                         print(f"Spawned particle at {gamedata.mouse_pos}")
                     if event.key == pygame.K_F9:
-                        print("Pickling world...")
-                        with open("world.pickle", "wb") as file:
-                            pickle.dump(gamedata.world, file)
-                        print("Pickled world to 'world.pickle'")
+                        save_world(gamedata.world)
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")
@@ -164,6 +161,7 @@ def main():
 
         # Process network events
         for data in gamedata.client.buffer:
+            print(data)
             networking.process_network_command(gamedata, data)
 
         merge_time = "N/A "
@@ -230,7 +228,7 @@ def main():
         renderer.present()
 
         frame_time = clock.tick(FPS)
-        gamedata.delta_time = frame_time / 1000 * gamedata.timescale
+        gamedata.delta_time = frame_time / 1000 * gamedata.time_scale
 
         window.title = f"Filled quads: {len(gamedata.quads)} | FPS: " + str(
             round(clock.get_fps(), 2)) + (f" | frame ms: {frame_time}"

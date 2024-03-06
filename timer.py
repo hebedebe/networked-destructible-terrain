@@ -8,7 +8,7 @@ class Timer:
 
     def ready(self, gamedata):
         c_time = time.time()
-        if c_time - self._last_time > self._cooldown/gamedata.timescale:
+        if c_time - self._last_time > self._cooldown/gamedata.time_scale:
             self._last_time = c_time
             return True
         return False

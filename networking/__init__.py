@@ -1,3 +1,4 @@
+import pickle
 from importlib import import_module
 
 import projectiles
@@ -29,6 +30,16 @@ def generate_terrain(gamedata, seed):
     world = gamedata.world
     screensize = world.rect
     world_utils.noise_hole_terrain_generation(world, screensize, int(seed))
+
+
+def load_world(gamedata, filename):
+    with open(filename, "rb") as file:
+        world = pickle.loads(file.read())
+        world.setDirty()
+        print(world.children)
+        print(world)
+        gamedata.world = world
+        print(gamedata.world)
 
 
 def kill_projectile(gamedata, projectile_id):

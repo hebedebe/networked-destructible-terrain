@@ -11,14 +11,14 @@ import tiles
 
 
 class Quad:
-    def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: tiles.Tile,
+    def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: str,
                  max_depth: int, depth: int = 0,
                  parent=None):
         self.position: Vector2 = Vector2(position)
         self.parent: Quad = parent
         self.size: Vector2 = Vector2(size)
         self.rect: pygame.Rect = pygame.Rect(self.position, self.size)
-        self.tile_type: tiles.Tile = tile_type
+        self.tile_type: str = tile_type
         self.children: None | list[Quad] = None
         self.depth: int = depth
         self.max_depth: int = max_depth
@@ -41,7 +41,7 @@ class Quad:
         self.setDirty()
 
     def draw(self, gamedata) -> NoReturn:
-        gamedata.assets.get(self.tile_type.path).draw(self.rect, self.rect)
+        gamedata.assets.get(self.tile_type).draw(self.rect, self.rect)
 
     def getAllQuads(self, type_filter=None, max_depth=99) -> list:
         if type_filter:
@@ -63,7 +63,7 @@ class Quad:
 
         return self.quad_cache[(type_filter, max_depth)]
 
-    def queryType(self, position) -> tiles.Tile:
+    def queryType(self, position) -> str:
         if not self.children or self.depth >= self.max_depth:
             return self.tile_type
         for child in self.children:

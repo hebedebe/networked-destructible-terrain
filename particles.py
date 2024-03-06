@@ -1,11 +1,13 @@
 import pygame
 import pygame._sdl2 as sdl2
 from pygame import Vector2
+from constants import *
 
 
 class ParticleSystem:
     def __init__(self):
-        self.particles: set[Particle] = set()
+        self.particles: set[Particle, TrailingParticle] = set()
+        self.particle_buffer: set[Particle, TrailingParticle] = set()
         self.emitters: set[Emitter] = set()
 
     def update(self, gamedata):
@@ -18,6 +20,10 @@ class ParticleSystem:
             particle.update(gamedata)
             if particle.kill:
                 dead_particles.add(particle)
+
+        for particle in self.particle_buffer:
+            self.particles.add(particle)
+        self.particle_buffer = set()
 
         for particle in dead_particles:
             self.particles.remove(particle)
@@ -37,6 +43,10 @@ class ParticleSystem:
             particle.draw()
             if particle.kill:
                 dead_particles.add(particle)
+
+        for particle in self.particle_buffer:
+            self.particles.add(particle)
+        self.particle_buffer = set()
 
         for particle in dead_particles:
             self.particles.remove(particle)
@@ -63,9 +73,14 @@ class Particle:
         self.active = True
         self.kill = False
 
+    def preMoveUpdate(self, gamedata):
+        ...
+
     def update(self, gamedata):
         if not self.active:
             return
+
+        self.preMoveUpdate(gamedata)
 
         delta_time = gamedata.delta_time * self.timescale
 
@@ -97,6 +112,20 @@ class Particle:
         target_rect = self.getRect.scale_by(*self.scale)
         target_rect.center = self.position
         self.texture.draw(srcrect=rect, dstrect=target_rect, angle=self.rotation)
+
+
+class TrailingParticle(Particle):
+    def preMoveUpdate(self, gamedata):
+        if TRAILING_PARTICLES:
+            gamedata.particle_system.particle_buffer.add(
+                Particle(
+                    texture=self.texture,
+                    scale_per_second=self.scale_per_second*3,
+                    scale=self.scale,
+                    velocity=self.velocity/2,
+                    position=self.position
+                )
+            )
 
 
 class Emitter:

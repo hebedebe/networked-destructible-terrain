@@ -11,6 +11,10 @@ from constants import *
 
 
 class Player:
+    GRAVITY = 500
+    JUMP_VELOCITY = 200
+    MOVEMENT_SPEED = 100
+
     def __init__(self, position, size):
         self.position = Vector2(position)
         self.velocity = Vector2(0, 0)
@@ -21,9 +25,10 @@ class Player:
         self.primary_timer = timer.Timer(0.5)
         self.secondary_timer = timer.Timer(0.5)
 
+
     def update(self, gamedata):
         # Apply gravity
-        self.velocity.y += GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+        self.velocity.y += self.GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
 
         # Apply velocity
         self.position += self.velocity * gamedata.delta_time
@@ -51,7 +56,7 @@ class Player:
             gamedata.client.encode_and_send(spawn_projectile_command)
 
         # Collision detection with quads
-        self.handle_collision(gamedata)
+        self.handle_collision(gamedata.world)
 
     @property
     def rect(self):
@@ -66,13 +71,13 @@ class Player:
         mouse_direction = mouse_direction_non_normalised.normalize() if mouse_direction_non_normalised.magnitude() != 0 else Vector2()
         return mouse_direction
 
-    def handle_collision(self, gamedata):
+    def handle_collision(self, world):
         # Check collision with quads
         player_rect = self.rect
         floor_rect = pygame.Rect(player_rect.bottomleft, [player_rect.w, 3])
-        if not floor_rect.collidelist(gamedata.world.findQuadsForCollision(floor_rect, tiles.SOLID)):  # needs to be inverted for some reason
+        if not floor_rect.collidelist(world.findQuadsForCollision(floor_rect, tiles.SOLID)):  # needs to be inverted for some reason
             self.on_ground = True
-        for quad in gamedata.world.findQuadsForCollision(player_rect, tiles.SOLID):
+        for quad in world.findQuadsForCollision(player_rect, tiles.SOLID):
             if player_rect.colliderect(quad.rect):
                 # Determine the direction of the collision
                 dx = (player_rect.centerx - quad.rect.centerx) / max(player_rect.width, quad.rect.width)
@@ -93,11 +98,11 @@ class Player:
 
     def jump(self):
         if self.on_ground:
-            self.velocity.y = -JUMP_VELOCITY
+            self.velocity.y = -self.JUMP_VELOCITY
             self.on_ground = False
 
     def move(self, direction):
-        self.velocity.x = direction * MOVEMENT_SPEED
+        self.velocity.x = direction * self.MOVEMENT_SPEED
 
     def draw(self, gamedata):
         gamedata.assets.get("player").draw(dstrect=self.rect)
@@ -117,5 +122,5 @@ class Player:
 
         ui_tex.draw_triangle(point_1, point_2, point_3)
 
-        target_pos = gamedata.world.findCollisionPoint(self.center, mouse_direction, tiles.SOLID)
-        gamedata.renderer.draw_line(self.center, target_pos)
+        # target_pos = gamedata.world.findCollisionPoint(self.center, mouse_direction, tiles.SOLID)
+        # gamedata.renderer.draw_line(self.center, target_pos)
