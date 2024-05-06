@@ -11,9 +11,6 @@ from constants import *
 
 
 class Player:
-    GRAVITY = 500
-    JUMP_VELOCITY = 200
-    MOVEMENT_SPEED = 100
 
     def __init__(self, position, size):
         self.position = Vector2(position)
@@ -27,13 +24,17 @@ class Player:
 
 
     def update(self, gamedata):
+        keys = pygame.key.get_pressed()
+
         # Apply gravity
-        self.velocity.y += self.GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+        if keys[pygame.K_s]:
+            self.velocity.y += PLAYER_SLAM_GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+        else:
+            self.velocity.y += PLAYER_DEFAULT_GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
 
         # Apply velocity
         self.position += self.velocity * gamedata.delta_time
 
-        keys = pygame.key.get_pressed()
         self.move(keys[pygame.K_d] - keys[pygame.K_a])
 
         if keys[pygame.K_w]:
@@ -98,11 +99,11 @@ class Player:
 
     def jump(self):
         if self.on_ground:
-            self.velocity.y = -self.JUMP_VELOCITY
+            self.velocity.y = -PLAYER_JUMP_POWER
             self.on_ground = False
 
     def move(self, direction):
-        self.velocity.x = direction * self.MOVEMENT_SPEED
+        self.velocity.x = direction * PLAYER_MOVEMENT_SPEED
 
     def draw(self, gamedata):
         gamedata.assets.get("player").draw(dstrect=self.rect)

@@ -33,7 +33,7 @@ class GameData:
         self.projectiles: list = []
         self.projectile_ids: dict = {}
         self.assets: Assets = assets
-        self.players = []
+        self.players = {}
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
