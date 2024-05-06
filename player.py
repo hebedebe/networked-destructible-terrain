@@ -1,4 +1,6 @@
 import random
+import threading
+import time
 
 from pygame import Vector2
 import pygame
@@ -22,6 +24,17 @@ class Player:
         self.primary_timer = timer.Timer(0.5)
         self.secondary_timer = timer.Timer(0.5)
 
+    def spawn(self, gamedata):
+        gamedata.client.encode_and_send(f"networking spawn_player {gamedata.client.id} {self.position.x} {self.position.y}")
+        thread = threading.Thread(target=self.update_position_thread, args=(gamedata,))
+        thread.daemon = True
+        thread.start()
+
+    def update_position_thread(self, gamedata):
+        while True:
+            player = gamedata.player
+            gamedata.client.encode_and_send(f"networking update_player {gamedata.client.id} {player.position.x} {player.position.y}")
+            time.sleep(NETWORK_UPDATE_FREQUENCY)
 
     def update(self, gamedata):
         keys = pygame.key.get_pressed()
@@ -58,6 +71,9 @@ class Player:
 
         # Collision detection with quads
         self.handle_collision(gamedata.world)
+
+        # gamedata.client.encode_and_send(f"networking update_player_pos {gamedata.client.id} {self.position.x} {self.position.y}")
+
 
     @property
     def rect(self):

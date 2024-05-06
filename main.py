@@ -22,7 +22,7 @@ from world_utils import fill_circle, clear_small_quads, save_world
 
 
 class GameData:
-    def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets, players):
+    def __init__(self, renderer, delta_time, timescale, world, screensize, mouse_pos, assets, player):
         self.renderer: Renderer = renderer
         self.delta_time: float = delta_time
         self.time_scale: float = timescale
@@ -33,12 +33,14 @@ class GameData:
         self.projectiles: list = []
         self.projectile_ids: dict = {}
         self.assets: Assets = assets
-        self.players = {}
+        self.player = player
         self.physics_objects: list = []
         self.debug_mode = False
         self.visualise_quads = False
         self.particle_system: particles.ParticleSystem = particles.ParticleSystem()
         self.client = networking.client.Client("127.0.0.1", 5678)
+        self.client.gamedata = self
+        self.players = {}
 
         self.client.connect()
         self.client.init_recv()
@@ -61,7 +63,7 @@ def main():
 
     clock = pygame.time.Clock()
 
-    player = Player(Vector2(100, 100), Vector2(5, 10))
+    player = Player(Vector2(100, 100), PLAYER_SIZE)
 
     gamedata = GameData(
         renderer,
@@ -71,8 +73,10 @@ def main():
         screensize,
         Vector2(),
         Assets(renderer),
-        [player]
+        player
     )
+
+    player.spawn(gamedata)
 
     # holes_terrain_generation(gamedata.world, screensize)
     # noise_terrain_generation(gamedata.world, screensize, random.randint(-1000, 1000))
@@ -90,7 +94,8 @@ def main():
                 if gamedata.debug_mode:
                     match event.key:
                         case pygame.K_F1:
-                            player = Player(gamedata.mouse_pos, Vector2(5, 10))
+                            player.position = Vector2(gamedata.mouse_pos)
+                            player.velocity = Vector2()
                             print(f"Respawned player at {gamedata.mouse_pos}")
                         case pygame.K_F2:
                             size = [10, 10]
@@ -156,7 +161,7 @@ def main():
 
         # Process network events
         for data in gamedata.client.buffer:
-            print(data)
+            # print(data)
             networking.process_network_command(gamedata, data)
 
         start_merge_time = time.time_ns()
@@ -212,6 +217,12 @@ def main():
         player.update(gamedata)
         player.draw(gamedata)
 
+        # Update and draw networked players
+        for client_id in gamedata.players:
+            network_player = gamedata.players[client_id]
+            network_player.update(gamedata)
+            network_player.draw(gamedata)
+
         # Update and draw particles
         gamedata.particle_system.updateAndDraw(gamedata)
 
@@ -229,7 +240,6 @@ def main():
                                           f" | merge time: {round(merge_time, 2)}ms"
                                           f" | draw time: {round(draw_time, 2)}ms | debug: {gamedata.debug_mode}")
     pygame.quit()
-
 
 
 if __name__ == '__main__':

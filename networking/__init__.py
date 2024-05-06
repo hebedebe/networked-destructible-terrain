@@ -66,7 +66,21 @@ def spawn_projectile(gamedata, client_id, projectile_id, property_index, x, y, d
 
 
 def spawn_player(gamedata, client_id, x, y):
-    gamedata.players[client_id] = DummyPlayer(client_id, x, y)
+    print(f"Recieved spawn data {client_id} [{x}, {y}]")
+    if int(client_id) == gamedata.client.id:
+        print("Id matches client; aborting player spawn")
+        return
+    gamedata.players[int(client_id)] = DummyPlayer(client_id, float(x), float(y))
+    print(f"Spawned player with id {client_id}")
+
+
+def update_player(gamedata, client_id, x, y):
+    if int(client_id) == gamedata.client.id:
+        return
+    if int(client_id) not in gamedata.players:
+        spawn_player(gamedata, client_id, x, y)
+        return
+    player = gamedata.players[int(client_id)].target_pos = pygame.Vector2(float(x), float(y))
 
 
 class DummyPlayer:
@@ -75,9 +89,16 @@ class DummyPlayer:
         self.pos = pygame.Vector2(x, y)
         self.target_pos = self.pos
 
+    @property
+    def rect(self):
+        return pygame.Rect(self.pos, PLAYER_SIZE)
+
     def update(self, gamedata):
         if NETWORK_INTERPOLATION_ACTIVE:
             if NETWORK_INTERPOLATION_TIME_DEPENDENT:
                 self.pos = self.pos.lerp(self.target_pos, NETWORK_INTERPOLATION_AMOUNT * gamedata.delta_time)
             else:
                 self.pos = self.pos.lerp(self.target_pos, NETWORK_INTERPOLATION_AMOUNT)
+
+    def draw(self, gamedata):
+        gamedata.assets.get("player").draw(dstrect=self.rect)

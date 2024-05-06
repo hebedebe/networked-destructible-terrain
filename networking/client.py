@@ -1,6 +1,7 @@
 import socket
 import sys
 import threading
+import time
 from multiprocessing import Process
 import builtins
 
@@ -15,6 +16,7 @@ class Client:
         self._buffer = []
         self.id = 0
         self.recv_amount = 128  # 128 bytes = 128 characters
+        self.gamedata = None
 
     @property
     def buffer(self):
@@ -29,6 +31,8 @@ class Client:
             print("Connected!")
             self.encode_and_send("svar echo True bool")
             print("Enabled server echo")
+            # time.sleep(0.1)
+            # self.gamedata.player.spawn(self.gamedata)
         except ConnectionRefusedError or TimeoutError as e:
             print("Connection failed.")
             print(e)
