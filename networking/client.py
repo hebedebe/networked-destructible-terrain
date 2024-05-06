@@ -38,6 +38,7 @@ class Client:
             print(e)
             print("Starting server process and reconnecting...")
             server_process = Process(target=server.main)
+            server_process.daemon = True
             server_process.start()
             self.connect()
             # sys.exit()
