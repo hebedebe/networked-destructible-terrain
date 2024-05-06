@@ -1,6 +1,6 @@
 from pygame import Vector2
 import random
-from tqdm import tqdm
+
 import threading
 import noise
 import pickle
@@ -33,17 +33,17 @@ def noise_hole_terrain_generation(world, screensize, seed):
     holes = []
 
     random.seed(seed)
-    for i in tqdm(range(10)):
+    for i in (range(10)):
         pos = [random.randint(0, screensize.width), random.randint(0, screensize.height)]
         size = random.randint(min_hole_size, max_hole_size)
         holes.append([pos, size])
 
     print("Hole pass 2:")
-    for hole in tqdm(holes):
+    for hole in (holes):
         replace_circle(world, hole[0], tiles.DIRT, tiles.STONE, hole[1])
 
     print("Hole pass 3:")
-    for hole in tqdm(holes):
+    for hole in (holes):
         fill_circle(world, hole[0], tiles.AIR, hole[1] - 4)
 
     print("Detail pass:")
@@ -53,8 +53,8 @@ def noise_hole_terrain_generation(world, screensize, seed):
 
 def noise_terrain_generation(world, screensize, seed):
     print("Generating noise terrain...")
-    for x in tqdm(range(screensize.width)):
-        for y in tqdm(range(screensize.height), leave=False):
+    for x in (range(screensize.width)):
+        for y in (range(screensize.height)):
             noise_val = noise.snoise2(x * FREQUENCY[0] + seed, y * FREQUENCY[1] + seed)
             noise_val += (y / screensize.height) ** 2 - 0.2
             if noise_val > 0.2:
@@ -160,7 +160,7 @@ def _replace_circle(world, center, tile_type, replace_type, radius):
 
 
 def perlin_replace(world, screensize, seed, tile_type, replaced_tile_type, threshold=0, frequency=0.01):
-    for x in tqdm(range(screensize.width)):
+    for x in (range(screensize.width)):
         for y in range(screensize.height):
             if world.queryType((x, y)) != replaced_tile_type:
                 continue

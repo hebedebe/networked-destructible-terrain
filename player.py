@@ -1,4 +1,6 @@
 import random
+import threading
+import time
 
 from pygame import Vector2
 import pygame
@@ -11,9 +13,6 @@ from constants import *
 
 
 class Player:
-    GRAVITY = 500
-    JUMP_VELOCITY = 200
-    MOVEMENT_SPEED = 100
 
     def __init__(self, position, size):
         self.position = Vector2(position)
@@ -25,15 +24,30 @@ class Player:
         self.primary_timer = timer.Timer(0.5)
         self.secondary_timer = timer.Timer(0.5)
 
+    def spawn(self, gamedata):
+        gamedata.client.encode_and_send(f"networking spawn_player {gamedata.client.id} {self.position.x} {self.position.y}")
+        thread = threading.Thread(target=self.update_position_thread, args=(gamedata,))
+        thread.daemon = True
+        thread.start()
+
+    def update_position_thread(self, gamedata):
+        while True:
+            player = gamedata.player
+            gamedata.client.encode_and_send(f"networking update_player {gamedata.client.id} {player.position.x} {player.position.y}")
+            time.sleep(NETWORK_UPDATE_FREQUENCY)
 
     def update(self, gamedata):
+        keys = pygame.key.get_pressed()
+
         # Apply gravity
-        self.velocity.y += self.GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+        if keys[pygame.K_s]:
+            self.velocity.y += PLAYER_SLAM_GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
+        else:
+            self.velocity.y += PLAYER_DEFAULT_GRAVITY * pygame.math.clamp(gamedata.delta_time, 0, 0.1)
 
         # Apply velocity
         self.position += self.velocity * gamedata.delta_time
 
-        keys = pygame.key.get_pressed()
         self.move(keys[pygame.K_d] - keys[pygame.K_a])
 
         if keys[pygame.K_w]:
@@ -57,6 +71,9 @@ class Player:
 
         # Collision detection with quads
         self.handle_collision(gamedata.world)
+
+        # gamedata.client.encode_and_send(f"networking update_player_pos {gamedata.client.id} {self.position.x} {self.position.y}")
+
 
     @property
     def rect(self):
@@ -98,11 +115,11 @@ class Player:
 
     def jump(self):
         if self.on_ground:
-            self.velocity.y = -self.JUMP_VELOCITY
+            self.velocity.y = -PLAYER_JUMP_POWER
             self.on_ground = False
 
     def move(self, direction):
-        self.velocity.x = direction * self.MOVEMENT_SPEED
+        self.velocity.x = direction * PLAYER_MOVEMENT_SPEED
 
     def draw(self, gamedata):
         gamedata.assets.get("player").draw(dstrect=self.rect)

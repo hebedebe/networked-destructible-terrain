@@ -1,9 +1,12 @@
 import pickle
 from importlib import import_module
 
+import pygame
+
 import projectiles
 import world_utils
 import tiles
+from constants import *
 
 
 def process_network_command(gamedata, command):
@@ -56,6 +59,46 @@ def kill_projectile(gamedata, projectile_id):
 
 def spawn_projectile(gamedata, client_id, projectile_id, property_index, x, y, direction_x, direction_y):
     property_index = projectiles.projectile_types[int(property_index)]
-    projectile = projectiles.Projectile(property_index, projectile_id, [float(x), float(y)], [float(direction_x), float(direction_y)], gamedata)
+    projectile = projectiles.Projectile(property_index, projectile_id, [float(x), float(y)],
+                                        [float(direction_x), float(direction_y)], gamedata)
     gamedata.projectiles.append(projectile)
     gamedata.projectile_ids[projectile] = int(client_id)
+
+
+def spawn_player(gamedata, client_id, x, y):
+    print(f"Recieved spawn data {client_id} [{x}, {y}]")
+    if int(client_id) == gamedata.client.id:
+        print("Id matches client; aborting player spawn")
+        return
+    gamedata.players[int(client_id)] = DummyPlayer(client_id, float(x), float(y))
+    print(f"Spawned player with id {client_id}")
+
+
+def update_player(gamedata, client_id, x, y):
+    if int(client_id) == gamedata.client.id:
+        return
+    if int(client_id) not in gamedata.players:
+        spawn_player(gamedata, client_id, x, y)
+        return
+    player = gamedata.players[int(client_id)].target_pos = pygame.Vector2(float(x), float(y))
+
+
+class DummyPlayer:
+    def __init__(self, client_id, x, y):
+        self.id = client_id
+        self.pos = pygame.Vector2(x, y)
+        self.target_pos = self.pos
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.pos, PLAYER_SIZE)
+
+    def update(self, gamedata):
+        if NETWORK_INTERPOLATION_ACTIVE:
+            if NETWORK_INTERPOLATION_TIME_DEPENDENT:
+                self.pos = self.pos.lerp(self.target_pos, NETWORK_INTERPOLATION_AMOUNT * gamedata.delta_time)
+            else:
+                self.pos = self.pos.lerp(self.target_pos, NETWORK_INTERPOLATION_AMOUNT)
+
+    def draw(self, gamedata):
+        gamedata.assets.get("player").draw(dstrect=self.rect)
