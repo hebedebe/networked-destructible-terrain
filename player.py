@@ -48,6 +48,8 @@ class Player:
         # Apply velocity
         self.position += self.velocity * gamedata.delta_time
 
+        # self.velocity.x -= self.velocity.x * PLAYER_DRAG * gamedata.delta_time
+
         self.move(keys[pygame.K_d] - keys[pygame.K_a])
 
         if keys[pygame.K_w]:
