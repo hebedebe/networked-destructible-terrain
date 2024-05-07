@@ -99,7 +99,7 @@ def explosion(gamedata, center, radius):
     center = Vector2(center)
     _fill_circle(gamedata.world, center, tiles.AIR, radius)
 
-    collision_circle = pygame.geometry.Circle(center, radius)
+    collision_circle = pygame.geometry.Circle(center, radius * EXPLOSION_KNOCKBACK_RADIUS_MULTIPLIER)
 
     if collision_circle.colliderect(gamedata.player.rect):
         player_pos = gamedata.player.position
