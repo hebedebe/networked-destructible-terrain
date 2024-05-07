@@ -24,10 +24,11 @@ def explosion(gamedata, x, y, radius):
     world_utils.explosion(*args)
 
 
-def kill_projectile(gamedata, projectile_id):
+def remote_kill_projectile(gamedata, projectile_id):
+    print(f"Projectile {projectile_id} destroyed remotely")
     for projectile in gamedata.projectiles:
         if projectile.id == projectile_id:
-            projectile.execute_impact_funcs()
+            projectile.execute_impact_funcs(gamedata)
 
 
 def _fill_circle(gamedata, x, y, tile_type, radius):
@@ -97,7 +98,7 @@ def damage_player(gamedata, client_id, amount):
         print(f"Player health: {gamedata.player.health}")
     else:
         gamedata.players[client_id].health -= float(amount)
-        print(f"Damaged dummy player (ID: {client_id}")
+        print(f"Damaged dummy player (ID: {client_id})")
         print(f"Player {client_id} health: {gamedata.players[client_id].health}")
 
 

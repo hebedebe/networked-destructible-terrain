@@ -93,8 +93,8 @@ def damage_on_impact(gamedata, projectile):
     collision_circle = pygame.geometry.Circle(projectile.pos, projectile.properties.radius)
     if collision_circle.colliderect(gamedata.player.rect):
         gamedata.client.encode_and_send(f"networking damage_player {gamedata.client.id} {projectile.properties.damage}")
-        for func in projectile.properties.execute_impact_funcs:
-            func(gamedata, projectile)
+        gamedata.client.encode_and_send(f"networking remote_kill_projectile {projectile.id}")
+        projectile.execute_impact_funcs(gamedata)
 
 def fire_trail(gamedata, projectile):
     gamedata.particle_system.particles.add(
