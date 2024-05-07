@@ -18,6 +18,7 @@ class Player:
         self.position = Vector2(position)
         self.velocity = Vector2(0, 0)
         self.size = Vector2(size)
+        self.health = PLAYER_DEFAULT_HEALTH
         self.on_ground = False
         self.primary_projectile = projectiles.FIREBALL
         self.secondary_projectile = projectiles.BOULDER
@@ -47,6 +48,8 @@ class Player:
 
         # Apply velocity
         self.position += self.velocity * gamedata.delta_time
+
+        # self.velocity.x -= self.velocity.x * PLAYER_DRAG * gamedata.delta_time
 
         self.move(keys[pygame.K_d] - keys[pygame.K_a])
 

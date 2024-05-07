@@ -24,6 +24,12 @@ def explosion(gamedata, x, y, radius):
     world_utils.explosion(*args)
 
 
+def kill_projectile(gamedata, projectile_id):
+    for projectile in gamedata.projectiles:
+        if projectile.id == projectile_id:
+            projectile.execute_impact_funcs()
+
+
 def _fill_circle(gamedata, x, y, tile_type, radius):
     true_tile_type = tiles.SOLID[int(tile_type)]
     world_utils._fill_circle(gamedata.world, [int(x), int(y)], true_tile_type, int(radius))
@@ -59,7 +65,7 @@ def kill_projectile(gamedata, projectile_id):
 
 def spawn_projectile(gamedata, client_id, projectile_id, property_index, x, y, direction_x, direction_y):
     property_index = projectiles.projectile_types[int(property_index)]
-    projectile = projectiles.Projectile(property_index, projectile_id, [float(x), float(y)],
+    projectile = projectiles.Projectile(property_index, projectile_id, int(client_id), [float(x), float(y)],
                                         [float(direction_x), float(direction_y)], gamedata)
     gamedata.projectiles.append(projectile)
     gamedata.projectile_ids[projectile] = int(client_id)
@@ -80,7 +86,19 @@ def update_player(gamedata, client_id, x, y):
     if int(client_id) not in gamedata.players:
         spawn_player(gamedata, client_id, x, y)
         return
-    player = gamedata.players[int(client_id)].target_pos = pygame.Vector2(float(x), float(y))
+    gamedata.players[int(client_id)].target_pos = pygame.Vector2(float(x), float(y))
+
+
+def damage_player(gamedata, client_id, amount):
+    client_id = int(client_id)
+    if int(client_id) == gamedata.client.id:
+        gamedata.player.health -= float(amount)
+        print("Damaged client player")
+        print(f"Player health: {gamedata.player.health}")
+    else:
+        gamedata.players[client_id].health -= float(amount)
+        print(f"Damaged dummy player (ID: {client_id}")
+        print(f"Player {client_id} health: {gamedata.players[client_id].health}")
 
 
 class DummyPlayer:
@@ -88,6 +106,7 @@ class DummyPlayer:
         self.id = client_id
         self.pos = pygame.Vector2(x, y)
         self.target_pos = self.pos
+        self.health = PLAYER_DEFAULT_HEALTH
 
     @property
     def rect(self):

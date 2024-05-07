@@ -2,7 +2,6 @@ import math
 import os
 import random
 import time
-import pickle
 
 from pygame import Vector2
 import pygame
@@ -56,6 +55,9 @@ def main():
 
     window = Window("Slime", size=WINDOW_RESOLUTION)
     renderer = Renderer(window, vsync=False)
+
+    if FULLSCREEN:
+        window.set_fullscreen()
 
     buffer = Texture(renderer, RENDER_RESOLUTION, target=True)
     buffer.blend_mode = 0

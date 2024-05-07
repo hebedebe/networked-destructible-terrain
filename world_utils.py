@@ -1,5 +1,7 @@
+import pygame.geometry
 from pygame import Vector2
 import random
+import math
 
 import threading
 import noise
@@ -96,6 +98,14 @@ def clear_small_quads(world: Quad, kill_depth):
 def explosion(gamedata, center, radius):
     center = Vector2(center)
     _fill_circle(gamedata.world, center, tiles.AIR, radius)
+
+    collision_circle = pygame.geometry.Circle(center, radius)
+
+    if collision_circle.colliderect(gamedata.player.rect):
+        player_pos = gamedata.player.position
+        direction = Vector2(center.x - player_pos.x, center.y - player_pos.y).normalize()
+        gamedata.player.velocity += -(direction * EXPLOSION_KNOCKBACK_POWER)
+
 
     for i in range(60):
         vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
