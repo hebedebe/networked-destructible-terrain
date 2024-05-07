@@ -1,7 +1,6 @@
 import pygame.geometry
 from pygame import Vector2
 import random
-import math
 
 import threading
 import noise
@@ -106,7 +105,6 @@ def explosion(gamedata, center, radius):
         direction = Vector2(center.x - player_pos.x, center.y - player_pos.y).normalize()
         gamedata.player.velocity += -(direction * EXPLOSION_KNOCKBACK_POWER)
 
-
     for i in range(60):
         vel = Vector2(random.uniform(-1, 1), random.uniform(-1, 1))
         if vel != Vector2():
@@ -160,6 +158,7 @@ def replace_circle(world, center, tile_type, replace_type, radius):
         replace_thread.start()
     else:
         _replace_circle(world, center, tile_type, replace_type, radius)
+
 
 def _replace_circle(world, center, tile_type, replace_type, radius):
     for x in range(center[0] - radius, center[0] + radius + 1):
