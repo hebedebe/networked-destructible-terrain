@@ -18,6 +18,7 @@ class Player:
         self.position = Vector2(position)
         self.velocity = Vector2(0, 0)
         self.size = Vector2(size)
+        self.health = PLAYER_DEFAULT_HEALTH
         self.on_ground = False
         self.primary_projectile = projectiles.FIREBALL
         self.secondary_projectile = projectiles.BOULDER
