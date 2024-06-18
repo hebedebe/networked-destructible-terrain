@@ -18,6 +18,7 @@ from assetloader import Assets
 import physics
 from player import Player
 from world_utils import fill_circle, clear_small_quads, save_world
+import file_parser
 
 
 class GameData:
@@ -131,18 +132,12 @@ def main():
                         case pygame.K_F7:
                             gamedata.visualise_quads = not gamedata.visualise_quads
                             print(f"Toggled visualise quads to {gamedata.visualise_quads}")
-                        case pygame.K_F8:
-                            gamedata.particle_system.particles.add(
-                                particles.Particle(
-                                    gamedata.assets.get("particle"),
-                                    gamedata.mouse_pos,
-                                    scale_per_second=Vector2(-0.5, -0.5),
-                                    rotation_per_second=90
-                                )
-                            )
-                            print(f"Spawned particle at {gamedata.mouse_pos}")
-                        case pygame.K_F9:
-                            save_world(gamedata.world)
+                        case pygame.K_F8: #load world
+                            gamedata.world = file_parser.loadQuadsFromFile("world.save")
+                        case pygame.K_F9: #save world
+                            file_parser.writeQuadsToFile("world.save", gamedata.world.getAllQuads())
+                            gamedata.world.fastMergeChildren()
+                            # save_world(gamedata.world)
                 if event.key == pygame.K_BACKQUOTE:
                     gamedata.debug_mode = not gamedata.debug_mode
                     print(f"Debug mode: {gamedata.debug_mode}")

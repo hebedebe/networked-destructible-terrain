@@ -1,3 +1,5 @@
+import random
+import string
 import time
 import numpy as np
 import pygame
@@ -11,7 +13,7 @@ import tiles
 class Quad:
     def __init__(self, position: Vector2 | tuple[int, int], size: Vector2 | tuple[int, int], tile_type: str,
                  max_depth: int, depth: int = 0,
-                 parent=None):
+                 parent=None, name=None):
         self.position: Vector2 = Vector2(position)
         self.parent: Quad = parent
         self.size: Vector2 = Vector2(size)
@@ -23,6 +25,29 @@ class Quad:
         self.dirty: bool = True
         self.quad_cache = {}
         self.quad_cache_dirty = True
+        if name:
+            self.name = name
+        else:
+            self.name = str(time.time_ns()) + "".join([random.choice(string.ascii_letters) for i in range(10)])
+
+    @property
+    def serializable_properties(self):
+        return [
+            (self.position.x, self.position.y),
+            (self.size.x, self.size.y),
+            self.tile_type,
+            self.max_depth,
+            self.depth,
+            self.parentname,
+            self.name
+        ]
+
+    @property
+    def parentname(self):
+        if self.parent:
+            return self.parent.name
+        else:
+            return None
 
     @property
     def vertices(self):
